@@ -1,0 +1,111 @@
+{
+  "prospective_comparison_unit": "7-day district withdrawal event count",
+  "prospective_window": "2026-01-01 to 2026-01-07",
+  "national_7d_totals": {
+    "observed_historical_weekly_avg_sum": 343.78,
+    "observed_recent_4w_weekly_avg_sum": 322.25,
+    "observed_last_7d_sum": 320,
+    "predicted_prospective_7d_sum": 339.16
+  },
+  "shift_bucket_counts": {
+    "Forecast Stable vs Recent 4w Avg (within +/-2.0 events/7d)": 29,
+    "Forecast Above Recent 4w Avg (>= +2.0 events/7d)": 8,
+    "Forecast Below Recent 4w Avg (<= -2.0 events/7d)": 3
+  },
+  "largest_positive_forecast_deltas_vs_recent_4w": [
+    {
+      "geographic_id": "IND_DIST_023",
+      "geographic_name": "Jaipur",
+      "state": "Rajasthan",
+      "observed_recent_4w_weekly_avg": 10.0,
+      "predicted_event_count": 13.5227,
+      "forecast_minus_recent_4w_avg": 3.5227
+    },
+    {
+      "geographic_id": "IND_DIST_012",
+      "geographic_name": "Ranchi",
+      "state": "Jharkhand",
+      "observed_recent_4w_weekly_avg": 3.0,
+      "predicted_event_count": 6.4127,
+      "forecast_minus_recent_4w_avg": 3.4127
+    },
+    {
+      "geographic_id": "IND_DIST_009",
+      "geographic_name": "Deoghar",
+      "state": "Jharkhand",
+      "observed_recent_4w_weekly_avg": 4.0,
+      "predicted_event_count": 6.8058,
+      "forecast_minus_recent_4w_avg": 2.8058
+    },
+    {
+      "geographic_id": "IND_DIST_020",
+      "geographic_name": "Thane",
+      "state": "Maharashtra",
+      "observed_recent_4w_weekly_avg": 7.75,
+      "predicted_event_count": 10.2845,
+      "forecast_minus_recent_4w_avg": 2.5345
+    },
+    {
+      "geographic_id": "IND_DIST_025",
+      "geographic_name": "Chennai",
+      "state": "Tamil Nadu",
+      "observed_recent_4w_weekly_avg": 9.5,
+      "predicted_event_count": 11.5513,
+      "forecast_minus_recent_4w_avg": 2.0513
+    }
+  ],
+  "largest_negative_forecast_deltas_vs_recent_4w": [
+    {
+      "geographic_id": "IND_DIST_024",
+      "geographic_name": "Jodhpur",
+      "state": "Rajasthan",
+      "observed_recent_4w_weekly_avg": 7.0,
+      "predicted_event_count": 5.2569,
+      "forecast_minus_recent_4w_avg": -1.7431
+    },
+    {
+      "geographic_id": "IND_DIST_016",
+      "geographic_name": "Mysuru",
+      "state": "Karnataka",
+      "observed_recent_4w_weekly_avg": 6.75,
+      "predicted_event_count": 4.8389,
+      "forecast_minus_recent_4w_avg": -1.9111
+    },
+    {
+      "geographic_id": "IND_DIST_018",
+      "geographic_name": "Nagpur",
+      "state": "Maharashtra",
+      "observed_recent_4w_weekly_avg": 9.75,
+      "predicted_event_count": 6.8383,
+      "forecast_minus_recent_4w_avg": -2.9117
+    },
+    {
+      "geographic_id": "IND_DIST_031",
+      "geographic_name": "Rangareddy",
+      "state": "Telangana",
+      "observed_recent_4w_weekly_avg": 14.25,
+      "predicted_event_count": 10.8702,
+      "forecast_minus_recent_4w_avg": -3.3798
+    },
+    {
+      "geographic_id": "IND_DIST_013",
+      "geographic_name": "Bengaluru Urban",
+      "state": "Karnataka",
+      "observed_recent_4w_weekly_avg": 23.5,
+      "predicted_event_count": 16.497,
+      "forecast_minus_recent_4w_avg": -7.003
+    }
+  ],
+  "latest_completed_test_week_backtest": {
+    "cutoff_date": "2025-12-21",
+    "window": "2025-12-22 to 2025-12-28",
+    "n_districts": 40,
+    "actual_national_sum": 309,
+    "predicted_national_sum": 344.09,
+    "mae": 2.7586,
+    "rmse": 3.3997,
+    "classification_accuracy": 0.85,
+    "top_10_regression_district_overlap": "6/10"
+  },
+  "interpretation_disclaimer": "Forecast-minus-historical deltas represent model-estimated mean-reversion or momentum shifts relative to recent 4-week reported averages; they do NOT represent confirmed increases or decreases in real-world crime."
+}

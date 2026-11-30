@@ -1,0 +1,1142 @@
+{
+  "generated_at_utc": "2026-11-29T04:58:22.881975+00:00",
+  "dataset_label": "Chicago Police Deceptive Practice Incidents (2023-2024)",
+  "provenance_type": "real_public_open_crime_reference",
+  "structure": {
+    "load_metadata": {
+      "file_path": "Cybercrime_Cash_Withdrawal_Forecasting/data/raw/real/chicago_deceptive_practice_2023_2024.csv",
+      "file_name": "chicago_deceptive_practice_2023_2024.csv",
+      "file_size_bytes": 10270920,
+      "file_format": "csv",
+      "encoding": "utf-8"
+    },
+    "shape": {
+      "rows": 34182,
+      "columns": 22
+    },
+    "columns": [
+      "id",
+      "case_number",
+      "date",
+      "block",
+      "iucr",
+      "primary_type",
+      "description",
+      "location_description",
+      "arrest",
+      "domestic",
+      "beat",
+      "district",
+      "ward",
+      "community_area",
+      "fbi_code",
+      "x_coordinate",
+      "y_coordinate",
+      "year",
+      "updated_on",
+      "latitude",
+      "longitude",
+      "location"
+    ],
+    "dtypes": {
+      "id": "int64",
+      "case_number": "str",
+      "date": "str",
+      "block": "str",
+      "iucr": "int64",
+      "primary_type": "str",
+      "description": "str",
+      "location_description": "str",
+      "arrest": "bool",
+      "domestic": "bool",
+      "beat": "int64",
+      "district": "int64",
+      "ward": "int64",
+      "community_area": "float64",
+      "fbi_code": "int64",
+      "x_coordinate": "float64",
+      "y_coordinate": "float64",
+      "year": "int64",
+      "updated_on": "str",
+      "latitude": "float64",
+      "longitude": "float64",
+      "location": "str"
+    },
+    "memory_usage_bytes": 24280875,
+    "memory_usage_mb": 23.156,
+    "exact_duplicate_rows": 0,
+    "exact_duplicate_pct": 0.0,
+    "missing_values": {
+      "id": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "case_number": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "date": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "block": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "iucr": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "primary_type": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "description": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "location_description": {
+        "count": 2729,
+        "pct": 7.984
+      },
+      "arrest": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "domestic": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "beat": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "district": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "ward": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "community_area": {
+        "count": 6,
+        "pct": 0.018
+      },
+      "fbi_code": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "x_coordinate": {
+        "count": 1416,
+        "pct": 4.143
+      },
+      "y_coordinate": {
+        "count": 1416,
+        "pct": 4.143
+      },
+      "year": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "updated_on": {
+        "count": 0,
+        "pct": 0.0
+      },
+      "latitude": {
+        "count": 1416,
+        "pct": 4.143
+      },
+      "longitude": {
+        "count": 1416,
+        "pct": 4.143
+      },
+      "location": {
+        "count": 1416,
+        "pct": 4.143
+      }
+    },
+    "numeric_summary": {
+      "id": {
+        "count": 34182,
+        "min": 12938389.0,
+        "q25": 13147915.5,
+        "median": 13353107.5,
+        "mean": 13360843.678,
+        "q75": 13550568.75,
+        "max": 14401175.0,
+        "std": 258424.5458,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "iucr": {
+        "count": 34182,
+        "min": 1101.0,
+        "q25": 1130.0,
+        "median": 1152.0,
+        "mean": 1155.2037,
+        "q75": 1154.0,
+        "max": 1263.0,
+        "std": 30.0144,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "beat": {
+        "count": 34182,
+        "min": 111.0,
+        "q25": 624.0,
+        "median": 1232.0,
+        "mean": 1277.0978,
+        "q75": 1834.0,
+        "max": 6100.0,
+        "std": 766.9396,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "district": {
+        "count": 34182,
+        "min": 1.0,
+        "q25": 6.0,
+        "median": 12.0,
+        "mean": 12.5425,
+        "q75": 18.0,
+        "max": 61.0,
+        "std": 7.6672,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "ward": {
+        "count": 34182,
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 27.0,
+        "mean": 25.8277,
+        "q75": 40.0,
+        "max": 50.0,
+        "std": 14.8817,
+        "negative_count": 0,
+        "zero_count": 64
+      },
+      "community_area": {
+        "count": 34176,
+        "min": 0.0,
+        "q25": 13.0,
+        "median": 28.0,
+        "mean": 32.5185,
+        "q75": 49.0,
+        "max": 77.0,
+        "std": 22.5526,
+        "negative_count": 0,
+        "zero_count": 64
+      },
+      "fbi_code": {
+        "count": 34182,
+        "min": 10.0,
+        "q25": 11.0,
+        "median": 11.0,
+        "mean": 10.912,
+        "q75": 11.0,
+        "max": 17.0,
+        "std": 0.3398,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "x_coordinate": {
+        "count": 32766,
+        "min": 1095801.0,
+        "q25": 1153562.25,
+        "median": 1166758.5,
+        "mean": 1163711.1839,
+        "q75": 1176085.0,
+        "max": 1205117.0,
+        "std": 16883.8721,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "y_coordinate": {
+        "count": 32766,
+        "min": 1813897.0,
+        "q25": 1867705.75,
+        "median": 1901192.5,
+        "mean": 1894666.0559,
+        "q75": 1919502.75,
+        "max": 1951493.0,
+        "std": 31767.4975,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "year": {
+        "count": 34182,
+        "min": 2023.0,
+        "q25": 2023.0,
+        "median": 2023.0,
+        "mean": 2023.4826,
+        "q75": 2024.0,
+        "max": 2024.0,
+        "std": 0.4997,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "latitude": {
+        "count": 32766,
+        "min": 41.644589713,
+        "q25": 41.792936194,
+        "median": 41.884458704500005,
+        "mean": 41.8666,
+        "q75": 41.9350205635,
+        "max": 42.022536591,
+        "std": 0.0873,
+        "negative_count": 0,
+        "zero_count": 0
+      },
+      "longitude": {
+        "count": 32766,
+        "min": -87.922967887,
+        "q25": -87.71162265699999,
+        "median": -87.6632480105,
+        "mean": -87.6745,
+        "q75": -87.629107914,
+        "max": -87.524530634,
+        "std": 0.0616,
+        "negative_count": 32766,
+        "zero_count": 0
+      }
+    },
+    "categorical_summary": {
+      "case_number": {
+        "unique_count": 34182,
+        "top_values": {
+          "JK455614": 1,
+          "JJ149382": 1,
+          "JG267031": 1,
+          "JK383339": 1,
+          "JJ534956": 1,
+          "JJ414912": 1,
+          "JH193269": 1,
+          "JG145475": 1,
+          "JG439926": 1,
+          "JJ154532": 1
+        }
+      },
+      "date": {
+        "unique_count": 22033,
+        "top_values": {
+          "2023-01-01T00:00:00.000": 57,
+          "2024-01-01T00:00:00.000": 49,
+          "2023-06-01T00:00:00.000": 40,
+          "2024-10-01T00:00:00.000": 35,
+          "2024-08-01T00:00:00.000": 34,
+          "2023-04-01T00:00:00.000": 30,
+          "2024-03-01T00:00:00.000": 28,
+          "2023-09-01T00:00:00.000": 27,
+          "2024-02-01T00:00:00.000": 26,
+          "2023-08-01T00:00:00.000": 25
+        }
+      },
+      "block": {
+        "unique_count": 14658,
+        "top_values": {
+          "001XX N STATE ST": 254,
+          "102XX W ZEMKE RD": 216,
+          "0000X E ROOSEVELT RD": 113,
+          "005XX N STATE ST": 105,
+          "0000X E GRAND AVE": 80,
+          "057XX S CICERO AVE": 69,
+          "035XX N CLARK ST": 68,
+          "002XX S STATE ST": 63,
+          "0000X N UNKNOWN AVE": 54,
+          "001XX N MICHIGAN AVE": 51
+        }
+      },
+      "primary_type": {
+        "unique_count": 1,
+        "top_values": {
+          "DECEPTIVE PRACTICE": 34182
+        }
+      },
+      "description": {
+        "unique_count": 37,
+        "top_values": {
+          "FINANCIAL IDENTITY THEFT OVER $ 300": 7978,
+          "CREDIT CARD FRAUD": 5271,
+          "FRAUD OR CONFIDENCE GAME": 5016,
+          "ILLEGAL USE CASH CARD": 2709,
+          "FORGERY": 2624,
+          "FINANCIAL IDENTITY THEFT $300 AND UNDER": 2479,
+          "THEFT OF LABOR / SERVICES": 1512,
+          "THEFT OF LOST / MISLAID PROPERTY": 1284,
+          "ATTEMPT - FINANCIAL IDENTITY THEFT": 1103,
+          "COMPUTER FRAUD": 916
+        }
+      },
+      "location_description": {
+        "unique_count": 96,
+        "top_values": {
+          "APARTMENT": 8827,
+          "RESIDENCE": 8409,
+          "STREET": 1815,
+          "OTHER (SPECIFY)": 1778,
+          "COMMERCIAL / BUSINESS OFFICE": 1286,
+          "BANK": 1070,
+          "RESTAURANT": 1048,
+          "SMALL RETAIL STORE": 820,
+          "SIDEWALK": 676,
+          "GROCERY FOOD STORE": 545
+        }
+      },
+      "arrest": {
+        "unique_count": 2,
+        "top_values": {
+          "False": 32887,
+          "True": 1295
+        }
+      },
+      "domestic": {
+        "unique_count": 2,
+        "top_values": {
+          "False": 33650,
+          "True": 532
+        }
+      },
+      "updated_on": {
+        "unique_count": 1407,
+        "top_values": {
+          "2023-08-19T15:40:26.000": 9554,
+          "2025-05-17T15:40:52.000": 7846,
+          "2024-12-21T15:40:46.000": 6334,
+          "2025-11-02T15:41:09.000": 1924,
+          "2023-11-04T15:40:18.000": 176,
+          "2026-09-08T10:40:40.000": 64,
+          "2023-08-24T15:40:56.000": 59,
+          "2023-10-26T15:42:00.000": 47,
+          "2023-11-08T15:41:47.000": 47,
+          "2023-09-22T15:41:26.000": 47
+        }
+      },
+      "location": {
+        "unique_count": 22833,
+        "top_values": {
+          "\n,  \n(41.994913946, -87.881937669)": 208,
+          "\n,  \n(41.885481891, -87.627935689)": 168,
+          "\n,  \n(41.867428687, -87.626342565)": 105,
+          "\n,  \n(41.891404732, -87.628061509)": 86,
+          "\n,  \n(41.891694878, -87.626155832)": 74,
+          "\n,  \n(41.788987036, -87.74147999)": 69,
+          "\n,  \n(41.878638996, -87.627691486)": 59,
+          "\n,  \n(41.779004438, -87.701003946)": 49,
+          "\n,  \n(41.872711737, -87.62595757)": 45,
+          "\n,  \n(41.883500187, -87.627876698)": 44
+        }
+      }
+    },
+    "date_coverage": {
+      "date": {
+        "parsed_as": "datetime",
+        "valid_count": 34182,
+        "invalid_or_null_count": 0,
+        "earliest": "2023-01-01 00:00:00",
+        "latest": "2024-12-31 23:11:00",
+        "duration_days": 730
+      },
+      "year": {
+        "parsed_as": "numeric_temporal",
+        "min": 2023.0,
+        "max": 2024.0,
+        "non_null_count": 34182
+      },
+      "updated_on": {
+        "parsed_as": "datetime",
+        "valid_count": 34182,
+        "invalid_or_null_count": 0,
+        "earliest": "2023-08-19 15:40:26",
+        "latest": "2026-11-26 15:41:57",
+        "duration_days": 1195
+      }
+    },
+    "sensitive_columns_flagged": {}
+  },
+  "quality": {
+    "missing_analysis": {
+      "total_cells": 752004,
+      "total_missing_cells": 9815,
+      "overall_missing_pct": 1.3052,
+      "columns_with_missing": {
+        "location_description": {
+          "missing_count": 2729,
+          "missing_pct": 7.984
+        },
+        "community_area": {
+          "missing_count": 6,
+          "missing_pct": 0.018
+        },
+        "x_coordinate": {
+          "missing_count": 1416,
+          "missing_pct": 4.143
+        },
+        "y_coordinate": {
+          "missing_count": 1416,
+          "missing_pct": 4.143
+        },
+        "latitude": {
+          "missing_count": 1416,
+          "missing_pct": 4.143
+        },
+        "longitude": {
+          "missing_count": 1416,
+          "missing_pct": 4.143
+        },
+        "location": {
+          "missing_count": 1416,
+          "missing_pct": 4.143
+        }
+      },
+      "columns_above_5pct": [
+        "location_description"
+      ],
+      "columns_above_20pct": [],
+      "columns_above_40pct": []
+    },
+    "duplicate_analysis": {
+      "exact_duplicate_extra_rows": 0,
+      "exact_duplicate_involved_rows": 0,
+      "exact_duplicate_pct": 0.0,
+      "near_duplicate_check": null
+    },
+    "invalid_values": {
+      "date_checks": {
+        "column": "date",
+        "unparseable_non_null": 0,
+        "future_dates_after_now": 0,
+        "dates_before_2000": 0
+      },
+      "coordinate_checks": {
+        "lat_col": "latitude",
+        "lon_col": "longitude",
+        "out_of_global_bounds": 0,
+        "zero_zero_null_island": 0
+      }
+    },
+    "formatting_issues": {
+      "block": {
+        "leading_or_trailing_whitespace_rows": 0,
+        "raw_unique_values": 14658,
+        "normalized_lower_strip_unique": 14108,
+        "variant_spelling_or_case_collisions": 550
+      },
+      "location": {
+        "leading_or_trailing_whitespace_rows": 32766,
+        "raw_unique_values": 22833,
+        "normalized_lower_strip_unique": 22833,
+        "variant_spelling_or_case_collisions": 0
+      }
+    },
+    "outlier_analysis": {
+      "id": {
+        "q1": 13147915.5,
+        "median": 13353107.5,
+        "q3": 13550568.75,
+        "iqr": 402653.25,
+        "iqr_lower_fence": 12543935.625,
+        "iqr_upper_fence": 14154548.625,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 316,
+        "p99": 14144149.23,
+        "p999": 14365824.511,
+        "max": 14401175.0
+      },
+      "iucr": {
+        "q1": 1130.0,
+        "median": 1152.0,
+        "q3": 1154.0,
+        "iqr": 24.0,
+        "iqr_lower_fence": 1094.0,
+        "iqr_upper_fence": 1190.0,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 5163,
+        "p99": 1242.0,
+        "p999": 1261.0,
+        "max": 1263.0
+      },
+      "beat": {
+        "q1": 624.0,
+        "median": 1232.0,
+        "q3": 1834.0,
+        "iqr": 1210.0,
+        "iqr_lower_fence": -1191.0,
+        "iqr_upper_fence": 3649.0,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 64,
+        "p99": 2533.0,
+        "p999": 6100.0,
+        "max": 6100.0
+      },
+      "district": {
+        "q1": 6.0,
+        "median": 12.0,
+        "q3": 18.0,
+        "iqr": 12.0,
+        "iqr_lower_fence": -12.0,
+        "iqr_upper_fence": 36.0,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 64,
+        "p99": 25.0,
+        "p999": 61.0,
+        "max": 61.0
+      },
+      "ward": {
+        "q1": 12.0,
+        "median": 27.0,
+        "q3": 40.0,
+        "iqr": 28.0,
+        "iqr_lower_fence": -30.0,
+        "iqr_upper_fence": 82.0,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 0,
+        "p99": 50.0,
+        "p999": 50.0,
+        "max": 50.0
+      },
+      "community_area": {
+        "q1": 13.0,
+        "median": 28.0,
+        "q3": 49.0,
+        "iqr": 36.0,
+        "iqr_lower_fence": -41.0,
+        "iqr_upper_fence": 103.0,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 0,
+        "p99": 77.0,
+        "p999": 77.0,
+        "max": 77.0
+      },
+      "fbi_code": {
+        "q1": 11.0,
+        "median": 11.0,
+        "q3": 11.0,
+        "iqr": 0.0,
+        "iqr_lower_fence": 11.0,
+        "iqr_upper_fence": 11.0,
+        "below_lower_fence_count": 3394,
+        "above_upper_fence_count": 230,
+        "p99": 11.0,
+        "p999": 13.0,
+        "max": 17.0
+      },
+      "x_coordinate": {
+        "q1": 1153562.25,
+        "median": 1166758.5,
+        "q3": 1176085.0,
+        "iqr": 22522.75,
+        "iqr_lower_fence": 1119778.125,
+        "iqr_upper_fence": 1209869.125,
+        "below_lower_fence_count": 436,
+        "above_upper_fence_count": 0,
+        "p99": 1197240.0,
+        "p999": 1202663.425,
+        "max": 1205117.0
+      },
+      "y_coordinate": {
+        "q1": 1867705.75,
+        "median": 1901192.5,
+        "q3": 1919502.75,
+        "iqr": 51797.0,
+        "iqr_lower_fence": 1790010.25,
+        "iqr_upper_fence": 1997198.25,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 0,
+        "p99": 1948331.3,
+        "p999": 1950508.47,
+        "max": 1951493.0
+      },
+      "year": {
+        "q1": 2023.0,
+        "median": 2023.0,
+        "q3": 2024.0,
+        "iqr": 1.0,
+        "iqr_lower_fence": 2021.5,
+        "iqr_upper_fence": 2025.5,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 0,
+        "p99": 2024.0,
+        "p999": 2024.0,
+        "max": 2024.0
+      },
+      "latitude": {
+        "q1": 41.7929,
+        "median": 41.8845,
+        "q3": 41.935,
+        "iqr": 0.1421,
+        "iqr_lower_fence": 41.5798,
+        "iqr_upper_fence": 42.1481,
+        "below_lower_fence_count": 0,
+        "above_upper_fence_count": 0,
+        "p99": 42.014,
+        "p999": 42.0198,
+        "max": 42.0225
+      },
+      "longitude": {
+        "q1": -87.7116,
+        "median": -87.6632,
+        "q3": -87.6291,
+        "iqr": 0.0825,
+        "iqr_lower_fence": -87.8354,
+        "iqr_upper_fence": -87.5053,
+        "below_lower_fence_count": 429,
+        "above_upper_fence_count": 0,
+        "p99": -87.5528,
+        "p999": -87.5336,
+        "max": -87.5245
+      }
+    }
+  },
+  "geography": {
+    "detected_geo_columns": {
+      "district": [
+        "district"
+      ],
+      "city": [
+        "community_area"
+      ],
+      "latitude": [
+        "latitude"
+      ],
+      "longitude": [
+        "longitude"
+      ]
+    },
+    "field_statistics": {
+      "district": {
+        "category": "district",
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "unique_count": 24,
+        "top_10_values": {
+          "1": 2853,
+          "18": 2852,
+          "19": 2741,
+          "8": 2472,
+          "16": 2288,
+          "12": 2062,
+          "25": 1891,
+          "2": 1489,
+          "24": 1475,
+          "4": 1302
+        }
+      },
+      "community_area": {
+        "category": "city",
+        "missing_count": 6,
+        "missing_pct": 0.018,
+        "unique_count": 78,
+        "top_10_values": {
+          "8.0": 2472,
+          "32.0": 2030,
+          "28.0": 1498,
+          "6.0": 1444,
+          "25.0": 1241,
+          "24.0": 1011,
+          "2.0": 778,
+          "43.0": 768,
+          "3.0": 760,
+          "19.0": 738
+        }
+      },
+      "latitude": {
+        "category": "latitude",
+        "missing_count": 1416,
+        "missing_pct": 4.143,
+        "unique_count": 22830,
+        "min": 41.644589713,
+        "max": 42.022536591
+      },
+      "longitude": {
+        "category": "longitude",
+        "missing_count": 1416,
+        "missing_pct": 4.143,
+        "unique_count": 22831,
+        "min": -87.922967887,
+        "max": -87.524530634
+      }
+    },
+    "coordinate_validation": {
+      "coordinates_present": true,
+      "lat_column": "latitude",
+      "lon_column": "longitude",
+      "valid_pair_count": 32766,
+      "valid_pair_pct": 95.857,
+      "in_global_bounds_count": 32766,
+      "zero_zero_count": 0,
+      "in_india_bounds_count": 0,
+      "in_india_bounds_pct": 0.0
+    },
+    "finest_granularity_candidate": "coordinates_present_verify_provenance_before_grid"
+  },
+  "safe_previews": {
+    "head_5": [
+      {
+        "id": "14366305",
+        "case_number": "JK455614",
+        "date": "2023-01-01T00:00:00.000",
+        "block": "063XX N CLAREMONT AVE",
+        "iucr": "1153",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT OVER $ 300",
+        "location_description": "APARTMENT",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "2413",
+        "district": "24",
+        "ward": "50",
+        "community_area": "2.0",
+        "fbi_code": "11",
+        "x_coordinate": "NULL",
+        "y_coordinate": "NULL",
+        "year": "2023",
+        "updated_on": "2026-10-23T15:42:49.000",
+        "latitude": "NULL",
+        "longitude": "NULL",
+        "location": "NULL"
+      },
+      {
+        "id": "13748730",
+        "case_number": "JJ149382",
+        "date": "2023-01-01T00:00:00.000",
+        "block": "085XX S MANISTEE AVE",
+        "iucr": "1153",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT OVER $ 300",
+        "location_description": "RESIDENCE",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "423",
+        "district": "4",
+        "ward": "7",
+        "community_area": "46.0",
+        "fbi_code": "11",
+        "x_coordinate": "NULL",
+        "y_coordinate": "NULL",
+        "year": "2023",
+        "updated_on": "2025-02-15T15:41:40.000",
+        "latitude": "NULL",
+        "longitude": "NULL",
+        "location": "NULL"
+      },
+      {
+        "id": "13078152",
+        "case_number": "JG267031",
+        "date": "2023-01-01T00:00:00.000",
+        "block": "101XX S BEVERLY AVE",
+        "iucr": "1153",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT OVER $ 300",
+        "location_description": "RESIDENCE",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "2213",
+        "district": "22",
+        "ward": "21",
+        "community_area": "73.0",
+        "fbi_code": "11",
+        "x_coordinate": "1168800.0",
+        "y_coordinate": "1837525.0",
+        "year": "2023",
+        "updated_on": "2023-08-19T15:40:26.000",
+        "latitude": "41.709684879",
+        "longitude": "-87.657438571",
+        "location": "\n,  \n(41.709684879, -87.657438571)"
+      },
+      {
+        "id": "14301830",
+        "case_number": "JK383339",
+        "date": "2023-01-01T00:00:00.000",
+        "block": "037XX W DIVISION ST",
+        "iucr": "1240",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "UNLAWFUL USE OF A COMPUTER",
+        "location_description": "RESIDENCE",
+        "arrest": "False",
+        "domestic": "True",
+        "beat": "1112",
+        "district": "11",
+        "ward": "36",
+        "community_area": "23.0",
+        "fbi_code": "11",
+        "x_coordinate": "NULL",
+        "y_coordinate": "NULL",
+        "year": "2023",
+        "updated_on": "2026-08-23T15:41:51.000",
+        "latitude": "NULL",
+        "longitude": "NULL",
+        "location": "NULL"
+      },
+      {
+        "id": "14066009",
+        "case_number": "JJ534956",
+        "date": "2023-01-01T00:00:00.000",
+        "block": "030XX W 26TH ST",
+        "iucr": "1153",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT OVER $ 300",
+        "location_description": "RESTAURANT",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "1033",
+        "district": "10",
+        "ward": "25",
+        "community_area": "30.0",
+        "fbi_code": "11",
+        "x_coordinate": "NULL",
+        "y_coordinate": "NULL",
+        "year": "2023",
+        "updated_on": "2025-12-27T15:44:33.000",
+        "latitude": "NULL",
+        "longitude": "NULL",
+        "location": "NULL"
+      }
+    ],
+    "tail_5": [
+      {
+        "id": "13708925",
+        "case_number": "JJ100107",
+        "date": "2024-12-31T18:25:00.000",
+        "block": "026XX W BRYN MAWR AVE",
+        "iucr": "1130",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FRAUD OR CONFIDENCE GAME",
+        "location_description": "HOTEL / MOTEL",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "2011",
+        "district": "20",
+        "ward": "40",
+        "community_area": "2.0",
+        "fbi_code": "11",
+        "x_coordinate": "1157937.0",
+        "y_coordinate": "1937096.0",
+        "year": "2024",
+        "updated_on": "2025-11-02T15:41:09.000",
+        "latitude": "41.983145929",
+        "longitude": "-87.694508242",
+        "location": "\n,  \n(41.983145929, -87.694508242)"
+      },
+      {
+        "id": "13720329",
+        "case_number": "JJ114762",
+        "date": "2024-12-31T19:00:00.000",
+        "block": "010XX W ADDISON ST",
+        "iucr": "1130",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FRAUD OR CONFIDENCE GAME",
+        "location_description": "SIDEWALK",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "1923",
+        "district": "19",
+        "ward": "44",
+        "community_area": "6.0",
+        "fbi_code": "11",
+        "x_coordinate": "1168816.0",
+        "y_coordinate": "1924093.0",
+        "year": "2024",
+        "updated_on": "2025-05-17T15:40:52.000",
+        "latitude": "41.947235655",
+        "longitude": "-87.654876316",
+        "location": "\n,  \n(41.947235655, -87.654876316)"
+      },
+      {
+        "id": "13707820",
+        "case_number": "JH561788",
+        "date": "2024-12-31T22:00:00.000",
+        "block": "016XX N MASON AVE",
+        "iucr": "1210",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "THEFT OF LABOR / SERVICES",
+        "location_description": "RESIDENCE - YARD (FRONT / BACK)",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "2531",
+        "district": "25",
+        "ward": "29",
+        "community_area": "25.0",
+        "fbi_code": "11",
+        "x_coordinate": "1136501.0",
+        "y_coordinate": "1910286.0",
+        "year": "2024",
+        "updated_on": "2025-05-17T15:40:52.000",
+        "latitude": "41.909988182",
+        "longitude": "-87.773989953",
+        "location": "\n,  \n(41.909988182, -87.773989953)"
+      },
+      {
+        "id": "13710199",
+        "case_number": "JJ102661",
+        "date": "2024-12-31T22:30:00.000",
+        "block": "067XX S BELL AVE",
+        "iucr": "1130",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FRAUD OR CONFIDENCE GAME",
+        "location_description": "RESIDENCE",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "832",
+        "district": "8",
+        "ward": "16",
+        "community_area": "66.0",
+        "fbi_code": "11",
+        "x_coordinate": "1162559.0",
+        "y_coordinate": "1859974.0",
+        "year": "2024",
+        "updated_on": "2025-11-02T15:41:09.000",
+        "latitude": "41.771420547",
+        "longitude": "-87.679669656",
+        "location": "\n,  \n(41.771420547, -87.679669656)"
+      },
+      {
+        "id": "13722469",
+        "case_number": "JJ117248",
+        "date": "2024-12-31T23:11:00.000",
+        "block": "037XX N CLARK ST",
+        "iucr": "1152",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "ILLEGAL USE CASH CARD",
+        "location_description": "SMALL RETAIL STORE",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "1923",
+        "district": "19",
+        "ward": "44",
+        "community_area": "6.0",
+        "fbi_code": "11",
+        "x_coordinate": "1167790.0",
+        "y_coordinate": "1925026.0",
+        "year": "2024",
+        "updated_on": "2025-11-02T15:41:09.000",
+        "latitude": "41.94981807",
+        "longitude": "-87.6586206",
+        "location": "\n,  \n(41.94981807, -87.6586206)"
+      }
+    ],
+    "random_sample_5": [
+      {
+        "id": "13609357",
+        "case_number": "JH441973",
+        "date": "2024-09-05T14:00:00.000",
+        "block": "006XX W ROOSEVELT RD",
+        "iucr": "1154",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT $300 AND UNDER",
+        "location_description": "NULL",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "124",
+        "district": "1",
+        "ward": "28",
+        "community_area": "28.0",
+        "fbi_code": "11",
+        "x_coordinate": "1172367.0",
+        "y_coordinate": "1894959.0",
+        "year": "2024",
+        "updated_on": "2025-05-17T15:40:52.000",
+        "latitude": "41.867212547",
+        "longitude": "-87.642686125",
+        "location": "\n,  \n(41.867212547, -87.642686125)"
+      },
+      {
+        "id": "13492016",
+        "case_number": "JH301447",
+        "date": "2024-06-11T11:05:00.000",
+        "block": "001XX N La Salle St",
+        "iucr": "1153",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FINANCIAL IDENTITY THEFT OVER $ 300",
+        "location_description": "NULL",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "122",
+        "district": "1",
+        "ward": "42",
+        "community_area": "32.0",
+        "fbi_code": "11",
+        "x_coordinate": "1175106.0",
+        "y_coordinate": "1901598.0",
+        "year": "2024",
+        "updated_on": "2025-05-17T15:40:52.000",
+        "latitude": "41.885369466",
+        "longitude": "-87.63243193",
+        "location": "\n,  \n(41.885369466, -87.63243193)"
+      },
+      {
+        "id": "13185476",
+        "case_number": "JG394331",
+        "date": "2023-05-14T12:00:00.000",
+        "block": "042XX W GLADYS AVE",
+        "iucr": "1120",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "FORGERY",
+        "location_description": "APARTMENT",
+        "arrest": "False",
+        "domestic": "True",
+        "beat": "1132",
+        "district": "11",
+        "ward": "28",
+        "community_area": "26.0",
+        "fbi_code": "10",
+        "x_coordinate": "1148281.0",
+        "y_coordinate": "1898020.0",
+        "year": "2023",
+        "updated_on": "2023-08-26T15:41:14.000",
+        "latitude": "41.876110004",
+        "longitude": "-87.731030844",
+        "location": "\n,  \n(41.876110004, -87.731030844)"
+      },
+      {
+        "id": "13264615",
+        "case_number": "JG487854",
+        "date": "2023-10-28T20:54:00.000",
+        "block": "004XX E OHIO ST",
+        "iucr": "1261",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "UNAUTHORIZED VIDEOTAPING",
+        "location_description": "APARTMENT",
+        "arrest": "False",
+        "domestic": "False",
+        "beat": "1834",
+        "district": "18",
+        "ward": "2",
+        "community_area": "8.0",
+        "fbi_code": "11",
+        "x_coordinate": "1179501.0",
+        "y_coordinate": "1904294.0",
+        "year": "2023",
+        "updated_on": "2023-11-05T15:41:11.000",
+        "latitude": "41.892667777",
+        "longitude": "-87.616210158",
+        "location": "\n,  \n(41.892667777, -87.616210158)"
+      },
+      {
+        "id": "13064715",
+        "case_number": "JG250637",
+        "date": "2023-05-06T19:30:00.000",
+        "block": "002XX S STATE ST",
+        "iucr": "1210",
+        "primary_type": "DECEPTIVE PRACTICE",
+        "description": "THEFT OF LABOR / SERVICES",
+        "location_description": "CTA TRAIN",
+        "arrest": "True",
+        "domestic": "False",
+        "beat": "113",
+        "district": "1",
+        "ward": "34",
+        "community_area": "32.0",
+        "fbi_code": "11",
+        "x_coordinate": "1176417.0",
+        "y_coordinate": "1899156.0",
+        "year": "2023",
+        "updated_on": "2023-08-19T15:40:26.000",
+        "latitude": "41.878638996",
+        "longitude": "-87.627691486",
+        "location": "\n,  \n(41.878638996, -87.627691486)"
+      }
+    ]
+  }
+}

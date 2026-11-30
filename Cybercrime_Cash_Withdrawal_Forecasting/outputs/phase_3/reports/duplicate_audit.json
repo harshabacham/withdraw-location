@@ -1,0 +1,11 @@
+{
+  "rows_before": 45047,
+  "rows_after": 44868,
+  "rows_removed": 179,
+  "exact_duplicate_extra_rows": 179,
+  "exact_duplicate_involved_rows": 358,
+  "record_ref_id_duplicate_rows": 179,
+  "record_ref_id_conflicting_non_exact": 0,
+  "same_day_district_amount_coincidences_retained": 235,
+  "policy_applied": "Removed exact full-row duplicates (keep='first') where every column including record_ref_id matched identically (consistent with re-uploaded portal export batches). Retained distinct events sharing same date/district/amount because multiple victims in the same district can legitimately report identical structured ATM withdrawal amounts (e.g., \u20b910,000) on the same day."
+}

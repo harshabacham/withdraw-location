@@ -1,0 +1,16 @@
+{
+  "dataset_name": "City of Chicago Crimes - 2001 to Present (Filtered: DECEPTIVE PRACTICE, 2023-2024)",
+  "publishing_organization": "Chicago Police Department / City of Chicago Data Portal",
+  "official_portal_url": "https://data.cityofchicago.org/Public-Safety/Crimes-2001-to-present/ijzp-q8t2",
+  "api_query_url": "https://data.cityofchicago.org/resource/ijzp-q8t2.csv?$where=primary_type='DECEPTIVE PRACTICE' AND date >= '2023-01-01T00:00:00' AND date < '2025-01-01T00:00:00'&$limit=50000&$order=date ASC",
+  "downloaded_at_utc": "2026-11-29T04:56:20.815204+00:00",
+  "file_path": "Cybercrime_Cash_Withdrawal_Forecasting/data/raw/real/chicago_deceptive_practice_2023_2024.csv",
+  "file_size_bytes": 10270920,
+  "sha256": "392617d7a4c6f2ff81d910873b5bb77a61693630d5295d95dd6f1c4028981bc1",
+  "rows": 34182,
+  "columns": 22,
+  "is_synthetic": false,
+  "license_and_terms": "City of Chicago Data Portal Terms of Use (Public Open Government Data; addresses anonymized to block level).",
+  "suitability_classification": "Category B (Partially Suitable \u2014 Spatiotemporal & ATM/Bank Location Context Stress-Test Reference Only)",
+  "limitations": "U.S. jurisdiction (Chicago), not Indian cybercrime; lacks transaction_amount and bank_name; captures reported police incident locations generalized to block level."
+}

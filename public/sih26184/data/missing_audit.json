@@ -1,0 +1,116 @@
+{
+  "before": {
+    "total_rows": 44868,
+    "rows_with_any_missing": 4761,
+    "rows_complete": 40107,
+    "per_column": {
+      "complaint_reported_timestamp": {
+        "missing_count": 1133,
+        "missing_pct": 2.5252
+      },
+      "city": {
+        "missing_count": 807,
+        "missing_pct": 1.7986
+      },
+      "geo_latitude": {
+        "missing_count": 538,
+        "missing_pct": 1.1991
+      },
+      "geo_longitude": {
+        "missing_count": 538,
+        "missing_pct": 1.1991
+      },
+      "bank_name": {
+        "missing_count": 1570,
+        "missing_pct": 3.4992
+      },
+      "bank_category": {
+        "missing_count": 1570,
+        "missing_pct": 3.4992
+      },
+      "transaction_amount": {
+        "missing_count": 911,
+        "missing_pct": 2.0304
+      }
+    },
+    "top_missing_patterns": {
+      "COMPLETE_ROW": 40107,
+      "bank_name+bank_category": 1454,
+      "complaint_reported_timestamp": 1046,
+      "transaction_amount": 841,
+      "city": 747,
+      "geo_latitude+geo_longitude": 478,
+      "complaint_reported_timestamp+bank_name+bank_category": 35,
+      "bank_name+bank_category+transaction_amount": 29,
+      "city+bank_name+bank_category": 27,
+      "geo_latitude+geo_longitude+bank_name+bank_category": 23,
+      "complaint_reported_timestamp+transaction_amount": 19,
+      "complaint_reported_timestamp+geo_latitude+geo_longitude": 16
+    }
+  },
+  "after": {
+    "total_rows": 44868,
+    "rows_with_any_missing": 2023,
+    "rows_complete": 42845,
+    "per_column": {
+      "complaint_reported_timestamp": {
+        "missing_count": 1133,
+        "missing_pct": 2.5252
+      },
+      "transaction_amount": {
+        "missing_count": 911,
+        "missing_pct": 2.0304
+      }
+    },
+    "top_missing_patterns": {
+      "COMPLETE_ROW": 42845,
+      "complaint_reported_timestamp": 1112,
+      "transaction_amount": 890,
+      "complaint_reported_timestamp+transaction_amount": 21
+    }
+  },
+  "decisions": [
+    {
+      "column": "event_timestamp, state, district",
+      "method": "row_exclusion_if_essential_missing",
+      "affected_rows": 0,
+      "reason": "Timestamp and primary geographic unit are essential; never guess missing dates or districts."
+    },
+    {
+      "column": "bank_name",
+      "method": "constant_category_imputation ('Unknown_Bank') + missing indicator 'flag_bank_missing'",
+      "affected_rows": 1570,
+      "reason": "Never invent real bank names; preserves missingness signal for bank-level completeness tracking."
+    },
+    {
+      "column": "bank_category",
+      "method": "lookup_from_bank_name_else_constant ('Unknown')",
+      "affected_rows": 1570,
+      "reason": "Maintains strict consistency with bank_name without fabricating categories."
+    },
+    {
+      "column": "city",
+      "method": "deterministic_district_lookup_else_constant ('Unknown_City') + flag_city_missing",
+      "affected_rows": 807,
+      "reason": "Every district in the canonical directory maps deterministically to its headquarters/urban hub without guessing new locations."
+    },
+    {
+      "column": "geo_latitude, geo_longitude",
+      "method": "deterministic_district_centroid_lookup + flag_centroid_missing_raw",
+      "affected_rows": 538,
+      "reason": "Coordinates represent static district administrative centroids (not street/ATM points); restored deterministically from the known district key."
+    },
+    {
+      "column": "transaction_amount",
+      "method": "preserve_NaN_at_event_level + flag_amount_missing (train-only median imputer applied at panel modeling stage)",
+      "affected_rows": 911,
+      "reason": "Replacing missing amounts with zero would falsely depress area average/median amounts; deferring numerical imputation to train-only pipeline prevents leakage."
+    },
+    {
+      "column": "complaint_reported_timestamp",
+      "method": "preserve_NaT + flag_reported_ts_missing",
+      "affected_rows": 1133,
+      "reason": "Never fabricate complaint reporting timestamps; reporting-lag features aggregate over valid timestamp pairs only."
+    }
+  ]
+}

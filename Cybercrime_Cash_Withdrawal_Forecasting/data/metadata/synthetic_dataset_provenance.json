@@ -1,0 +1,30 @@
+{
+  "dataset_name": "Synthetic Indian Cybercrime Cash-Withdrawal Metadata Prototype (2024-2025)",
+  "file_path": "Cybercrime_Cash_Withdrawal_Forecasting/data/raw/synthetic/synthetic_india_cybercrime_withdrawals_2024_2025.csv",
+  "is_synthetic": true,
+  "generated_at_utc": "2026-11-29T04:56:19.987448+00:00",
+  "random_seed": 20260218,
+  "rows": 45047,
+  "columns": 17,
+  "date_range": [
+    "2024-01-01",
+    "2025-12-31"
+  ],
+  "states_count": 10,
+  "districts_count": 40,
+  "purpose": "Software pipeline testing, Phase 2 inspection validation, and end-to-end SIH26184 prototype development ONLY. Not real cybercrime records.",
+  "injected_quality_imperfections_documented": {
+    "missing_bank_pct": 3.5,
+    "missing_amount_pct": 2.0,
+    "missing_city_pct": 1.8,
+    "missing_coords_pct": 1.2,
+    "missing_reported_ts_pct": 2.5,
+    "district_case_whitespace_variants_pct": 1.5,
+    "bank_uppercase_variants_pct": 2.0,
+    "negative_amount_anomalies": 14,
+    "reported_before_event_anomalies": 12,
+    "exact_duplicate_rows_pct": 0.4
+  },
+  "target_labels_present": false,
+  "note": "No supervised target labels are generated here; future_7d_withdrawal_count and high_activity must be computed chronologically in Phase 3."
+}

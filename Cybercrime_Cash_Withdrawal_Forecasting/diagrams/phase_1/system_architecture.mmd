@@ -1,0 +1,32 @@
+%% SIH 2026 (SIH26184) - Cybercrime Cash-Withdrawal Location Forecasting
+%% Phase 1: High-Level End-to-End System Architecture
+
+flowchart LR
+    DS["Data Sources<br/>(Authorized CSV/Parquet /<br/>Approved Complaint Metadata)"]
+    DV["Data Validation<br/>(Schema, Dates, LGD Geo Lookup,<br/>Location-Type Tag, PII Rejection Gate)"]
+    PP["Preprocessing<br/>(Deduplication, Cleaning,<br/>Withdrawal-Event Filtering)"]
+    FE["Feature Engineering<br/>(Strictly Point-in-Time <= t:<br/>Temporal, Amount, Bank, Geo)"]
+    TD["Training Dataset<br/>(Chronological Panel:<br/>Train / 7d Embargo / Val / Test)"]
+    CM["Classification Model<br/>(Target: high_activity)<br/>LR, Decision Tree, RF, XGBoost"]
+    RM["Regression Model<br/>(Target: future_7d_withdrawal_count)<br/>Linear, DT, Poisson GLM, RF, XGBoost"]
+    EV["Evaluation & Selection<br/>(PR-AUC, F1, P@K, MAE, RMSE<br/>vs. Naive Baselines + SHAP)"]
+    GF["Geographic Forecasting<br/>(Area Ranking, Priority Tiers,<br/>Uncertainty Bands, Observed vs. Predicted)"]
+    DB_UI["Interactive Dashboard<br/>(Streamlit + Folium + Plotly<br/>Role-Based Access Control)"]
+    IR["Intelligence Report<br/>(Actionable Briefing + Uncertainty<br/>& Mandatory Human Verification Notice)"]
+
+    SQL[("SQLite Prototype DB<br/>(Users/RBAC, Dataset Registry,<br/>Metrics & Immutable Audit Logs)")]
+    JOB[("Joblib Artifact Store<br/>(Versioned Preprocessors,<br/>Classifiers & Regressors)")]
+
+    DS --> DV --> PP --> FE --> TD
+    TD --> CM
+    TD --> RM
+    CM --> EV
+    RM --> EV
+    EV --> GF --> DB_UI --> IR
+
+    SQL -.-> DV
+    SQL -.-> EV
+    SQL -.-> DB_UI
+    SQL -.-> IR
+    EV -.-> JOB
+    JOB -.-> GF

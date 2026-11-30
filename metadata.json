@@ -1,0 +1,6 @@
+{
+  "name": "Cybercrime Cash-Withdrawal Location Forecasting (SIH26184)",
+  "description": "SIH 2026 (SIH26184) supervised machine learning research, architecture, and forecasting system for estimating geographic cybercrime cash-withdrawal activity clusters from complaint metadata.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

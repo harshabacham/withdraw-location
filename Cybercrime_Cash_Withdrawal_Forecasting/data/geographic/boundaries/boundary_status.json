@@ -1,0 +1,7 @@
+{
+  "boundary_polygons_available": false,
+  "polygon_source": null,
+  "visualization_geometry_used": "verified_district_administrative_centroids_point_markers",
+  "rationale": "Official Survey of India / Census of India district polygon shapefiles or GeoJSON files are not bundled in this repository. In accordance with strict anti-fabrication rules, no synthetic or approximate district boundaries were generated. Interactive maps use verified district administrative centroids with proportional circle markers and density overlays.",
+  "upgrade_path": "When authoritative GeoJSON/Shapefile district polygons matching standardized Census/LGD district codes are provisioned in data/geographic/boundaries/, choropleth layers can join directly on (state, district) or standardized LGD district codes."
+}

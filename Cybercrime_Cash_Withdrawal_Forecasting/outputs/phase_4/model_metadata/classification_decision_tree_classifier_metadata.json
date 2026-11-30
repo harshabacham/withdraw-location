@@ -1,0 +1,221 @@
+{
+  "project": "SIH 2026 - SIH26184: Cybercrime Cash-Withdrawal Location Forecasting",
+  "phase": "Phase 4 - Supervised Model Development",
+  "dataset_disclosure": "Documented Synthetic Indian Prototype Dataset (district-level granularity only).",
+  "model_name": "decision_tree_classifier",
+  "algorithm": "DecisionTreeClassifier",
+  "task": "classification",
+  "target_variable": "high_activity",
+  "input_feature_count": 58,
+  "input_features": [
+    "ref_year",
+    "ref_month",
+    "ref_week_of_year",
+    "sin_month",
+    "cos_month",
+    "is_month_boundary",
+    "count_prev_7d",
+    "count_prev_14d",
+    "count_prev_30d",
+    "lag_2w_count",
+    "lag_3w_count",
+    "lag_4w_count",
+    "rolling_mean_7d_4w",
+    "rolling_std_7d_4w",
+    "wow_count_change",
+    "trend_ratio_7d_vs_30d",
+    "days_since_last_event",
+    "weekend_event_share_30d",
+    "sin_mean_hour_30d",
+    "cos_mean_hour_30d",
+    "share_morning_30d",
+    "share_afternoon_30d",
+    "share_evening_30d",
+    "share_night_30d",
+    "median_reporting_lag_hrs_30d",
+    "log1p_median_amount_30d",
+    "log1p_mean_amount_30d",
+    "log1p_max_amount_30d",
+    "log1p_total_amount_30d",
+    "share_amt_lt_10k_30d",
+    "share_amt_10k_50k_30d",
+    "share_amt_50k_2l_30d",
+    "share_amt_gt_2l_30d",
+    "unique_banks_30d",
+    "top_bank_count_30d",
+    "bank_concentration_hhi_30d",
+    "share_public_bank_30d",
+    "share_private_bank_30d",
+    "share_payment_bank_30d",
+    "bank_missing_rate_30d",
+    "share_atm_channel_30d",
+    "share_aeps_channel_30d",
+    "share_mule_channel_30d",
+    "non_withdrawal_complaint_count_30d",
+    "district_centroid_lat",
+    "district_centroid_lon",
+    "expanding_area_mean_7d",
+    "area_nonzero_rate_12w",
+    "area_ratio_vs_expanding_mean",
+    "state_total_prev_7d",
+    "state_total_prev_30d",
+    "area_share_of_state_30d",
+    "district_rank_in_state_30d",
+    "state",
+    "peak_tod_mode_30d",
+    "dominant_bank_category_30d",
+    "dominant_channel_30d",
+    "district"
+  ],
+  "transformed_feature_count": 75,
+  "preprocessing_mode": "full_tree_unscaled",
+  "training_period": {
+    "rows": 2600,
+    "unique_weeks": 65,
+    "start_date": "2024-02-04",
+    "end_date": "2025-04-27",
+    "max_target_end_date": "2025-05-04"
+  },
+  "validation_period": {
+    "rows": 680,
+    "unique_weeks": 17,
+    "start_date": "2025-05-11",
+    "end_date": "2025-08-31",
+    "max_target_end_date": "2025-09-07"
+  },
+  "locked_test_used": false,
+  "hyperparameters": {
+    "max_depth": 5,
+    "min_samples_split": 20,
+    "min_samples_leaf": 10,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "training_duration_sec": 0.0671,
+  "train_metrics_preliminary": {
+    "accuracy": 0.8065,
+    "precision": 0.5337,
+    "recall": 0.7943,
+    "f1_score": 0.6384,
+    "roc_auc": 0.8904,
+    "pr_auc": 0.6723,
+    "brier_score": 0.1381,
+    "precision_at_10": 0.5954,
+    "recall_at_10": 0.711,
+    "confusion_matrix": {
+      "tn": 1653,
+      "fp": 388,
+      "fn": 115,
+      "tp": 444
+    }
+  },
+  "validation_metrics_preliminary": {
+    "accuracy": 0.7235,
+    "precision": 0.3418,
+    "recall": 0.7168,
+    "f1_score": 0.4629,
+    "roc_auc": 0.7926,
+    "pr_auc": 0.415,
+    "brier_score": 0.1933,
+    "precision_at_10": 0.3882,
+    "recall_at_10": 0.6046,
+    "confusion_matrix": {
+      "tn": 411,
+      "fp": 156,
+      "fn": 32,
+      "tp": 81
+    }
+  },
+  "random_seed": 42,
+  "library_versions": {
+    "python": "3.11.2",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0",
+    "xgboost": "3.2.0"
+  },
+  "training_timestamp_utc": "2026-11-29T05:59:51.160062+00:00",
+  "dataset_fingerprints": {
+    "classification_train_sha256": "25bea8b7bb21b8579e739661016bbb7c5abd033283e5797d73cc2510820eddb5",
+    "classification_val_sha256": "7229274e69e7302a8c7cd43a0879d380b2f6629a50b945b75e0595cc5e580981",
+    "feature_metadata_sha256": "8134af7ea1183033b547ead7e88212668b1214f739ad56179fba0f058f40c512",
+    "target_metadata_sha256": "8352631e6880f63fe53a6c3562d68a1bfcff9dd59777bcc9729e0d8d0f6f11ae"
+  },
+  "model_artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/classification/decision_tree_classifier.joblib",
+  "warnings_logged": [],
+  "extra_notes": {
+    "depth_and_weight_exploration": [
+      {
+        "max_depth": 3,
+        "class_weight": "None",
+        "train_pr_auc": 0.5765,
+        "val_pr_auc": 0.4137,
+        "val_f1": 0.4369
+      },
+      {
+        "max_depth": 3,
+        "class_weight": "balanced",
+        "train_pr_auc": 0.5848,
+        "val_pr_auc": 0.427,
+        "val_f1": 0.463
+      },
+      {
+        "max_depth": 4,
+        "class_weight": "None",
+        "train_pr_auc": 0.6315,
+        "val_pr_auc": 0.4516,
+        "val_f1": 0.4251
+      },
+      {
+        "max_depth": 4,
+        "class_weight": "balanced",
+        "train_pr_auc": 0.6123,
+        "val_pr_auc": 0.4178,
+        "val_f1": 0.4697
+      },
+      {
+        "max_depth": 5,
+        "class_weight": "None",
+        "train_pr_auc": 0.6801,
+        "val_pr_auc": 0.4182,
+        "val_f1": 0.4505
+      },
+      {
+        "max_depth": 5,
+        "class_weight": "balanced",
+        "train_pr_auc": 0.6723,
+        "val_pr_auc": 0.415,
+        "val_f1": 0.4629
+      },
+      {
+        "max_depth": 6,
+        "class_weight": "None",
+        "train_pr_auc": 0.745,
+        "val_pr_auc": 0.397,
+        "val_f1": 0.3824
+      },
+      {
+        "max_depth": 6,
+        "class_weight": "balanced",
+        "train_pr_auc": 0.7231,
+        "val_pr_auc": 0.3638,
+        "val_f1": 0.4385
+      },
+      {
+        "max_depth": 8,
+        "class_weight": "None",
+        "train_pr_auc": 0.8295,
+        "val_pr_auc": 0.3779,
+        "val_f1": 0.359
+      },
+      {
+        "max_depth": 8,
+        "class_weight": "balanced",
+        "train_pr_auc": 0.8115,
+        "val_pr_auc": 0.3155,
+        "val_f1": 0.4239
+      }
+    ]
+  }
+}

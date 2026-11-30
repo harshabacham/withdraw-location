@@ -1,0 +1,139 @@
+{
+  "missing_analysis": {
+    "total_cells": 765799,
+    "total_missing_cells": 10230,
+    "overall_missing_pct": 1.3359,
+    "columns_with_missing": {
+      "complaint_reported_timestamp": {
+        "missing_count": 1131,
+        "missing_pct": 2.511
+      },
+      "city": {
+        "missing_count": 809,
+        "missing_pct": 1.796
+      },
+      "geo_latitude": {
+        "missing_count": 543,
+        "missing_pct": 1.205
+      },
+      "geo_longitude": {
+        "missing_count": 543,
+        "missing_pct": 1.205
+      },
+      "withdrawal_channel": {
+        "missing_count": 3142,
+        "missing_pct": 6.975
+      },
+      "bank_name": {
+        "missing_count": 1581,
+        "missing_pct": 3.51
+      },
+      "bank_category": {
+        "missing_count": 1581,
+        "missing_pct": 3.51
+      },
+      "transaction_amount": {
+        "missing_count": 900,
+        "missing_pct": 1.998
+      }
+    },
+    "columns_above_5pct": [
+      "withdrawal_channel"
+    ],
+    "columns_above_20pct": [],
+    "columns_above_40pct": []
+  },
+  "duplicate_analysis": {
+    "exact_duplicate_extra_rows": 179,
+    "exact_duplicate_involved_rows": 358,
+    "exact_duplicate_pct": 0.3974,
+    "near_duplicate_check": {
+      "checked_columns": [
+        "event_timestamp",
+        "district",
+        "bank_name",
+        "transaction_amount"
+      ],
+      "near_duplicate_extra_rows": 179,
+      "near_duplicate_pct": 0.3974
+    }
+  },
+  "invalid_values": {
+    "amount_checks": {
+      "column": "transaction_amount",
+      "non_numeric_non_null": 0,
+      "negative_count": 14,
+      "zero_count": 3079
+    },
+    "date_checks": {
+      "column": "event_timestamp",
+      "unparseable_non_null": 0,
+      "future_dates_after_now": 0,
+      "dates_before_2000": 0
+    },
+    "temporal_order_check": {
+      "reported_before_event_count": 12
+    },
+    "coordinate_checks": {
+      "lat_col": "geo_latitude",
+      "lon_col": "geo_longitude",
+      "out_of_global_bounds": 0,
+      "zero_zero_null_island": 0
+    }
+  },
+  "formatting_issues": {
+    "district": {
+      "leading_or_trailing_whitespace_rows": 675,
+      "raw_unique_values": 80,
+      "normalized_lower_strip_unique": 40,
+      "variant_spelling_or_case_collisions": 40
+    },
+    "bank_name": {
+      "leading_or_trailing_whitespace_rows": 0,
+      "raw_unique_values": 22,
+      "normalized_lower_strip_unique": 11,
+      "variant_spelling_or_case_collisions": 11
+    }
+  },
+  "outlier_analysis": {
+    "geo_latitude": {
+      "q1": 17.4875,
+      "median": 23.3441,
+      "q3": 28.4089,
+      "iqr": 10.9214,
+      "iqr_lower_fence": 1.1054,
+      "iqr_upper_fence": 44.791,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 29.3909,
+      "p999": 29.3909,
+      "max": 29.3909
+    },
+    "geo_longitude": {
+      "q1": 77.0017,
+      "median": 77.4538,
+      "q3": 79.5941,
+      "iqr": 2.5924,
+      "iqr_lower_fence": 73.1131,
+      "iqr_upper_fence": 83.4827,
+      "below_lower_fence_count": 4247,
+      "above_upper_fence_count": 7427,
+      "p99": 88.48,
+      "p999": 88.48,
+      "max": 88.48
+    },
+    "transaction_amount": {
+      "q1": 8608.86,
+      "median": 18084.84,
+      "q3": 42095.765,
+      "iqr": 33486.905,
+      "iqr_lower_fence": -41621.4975,
+      "iqr_upper_fence": 92326.1225,
+      "below_lower_fence_count": 5,
+      "above_upper_fence_count": 4431,
+      "p99": 301975.4792,
+      "p999": 700191.2325,
+      "max": 2572386.55
+    }
+  }
+}

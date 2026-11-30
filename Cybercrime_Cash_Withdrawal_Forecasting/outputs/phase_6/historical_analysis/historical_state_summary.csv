@@ -1,0 +1,11 @@
+state,districts_in_state,observed_total_withdrawal_events,observed_last_30d_events,observed_last_7d_events,observed_weekly_avg_events,observed_total_amount_inr,observed_mean_high_activity_rate,observed_share_of_national_events_pct,observed_state_rank
+Maharashtra,4,5019,171,41,48.06,194553703.5,0.4021,13.98,1
+Delhi,4,4127,144,31,39.52,154706494.44,0.2552,11.5,2
+Telangana,4,3983,168,36,38.14,153025391.07999998,0.3093,11.09,3
+Uttar Pradesh,4,3975,150,34,38.06,148622285.31,0.2397,11.07,4
+Haryana,4,3723,162,53,35.65,145591927.51,0.2088,10.37,5
+Karnataka,4,3260,160,19,31.22,128980208.7,0.2062,9.08,6
+West Bengal,4,3124,121,29,29.92,123573617.6,0.1443,8.7,7
+Rajasthan,4,3016,125,35,28.88,119007340.46,0.1134,8.4,8
+Jharkhand,4,2899,89,16,27.76,109594285.85,0.1211,8.08,9
+Tamil Nadu,4,2774,100,26,26.56,103989908.28,0.1212,7.73,10

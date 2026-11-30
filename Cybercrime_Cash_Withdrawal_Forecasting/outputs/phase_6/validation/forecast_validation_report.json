@@ -1,0 +1,107 @@
+{
+  "validation_timestamp_utc": "2026-11-29T06:51:40.506587+00:00",
+  "overall_status": "ALL_CHECKS_PASSED",
+  "checks_passed": 14,
+  "checks_total": 14,
+  "all_passed": true,
+  "checks": [
+    {
+      "check_id": "VAL-01",
+      "check_name": "Valid Geographic Identifiers & Complete 40-District Coverage",
+      "status": "PASS",
+      "passed": true,
+      "details": "Master=40, Cls=40, Reg=40, Combined=40. All match exactly."
+    },
+    {
+      "check_id": "VAL-02",
+      "check_name": "Input Feature Schema & Bit-for-Bit Phase 3 Parity",
+      "status": "PASS",
+      "passed": true,
+      "details": "58/58 expected features present; Phase 3 parity max_abs_diff=0.0."
+    },
+    {
+      "check_id": "VAL-03",
+      "check_name": "Frozen Phase 5 Model Artifact SHA-256 Integrity",
+      "status": "PASS",
+      "passed": true,
+      "details": "Classification SHA match=True, Regression SHA match=True. Zero retraining performed."
+    },
+    {
+      "check_id": "VAL-04",
+      "check_name": "Forecast Horizon & Date Window Consistency",
+      "status": "PASS",
+      "passed": true,
+      "details": "Cutoff=2025-12-31, Forecast=2026-01-01..2026-01-07 (7 days)."
+    },
+    {
+      "check_id": "VAL-05",
+      "check_name": "Strict Anti-Leakage Point-in-Time Verification",
+      "status": "PASS",
+      "passed": true,
+      "details": "Max input event timestamp used=2025-12-31T21:57:41 <= cutoff 2025-12-31T23:59:59."
+    },
+    {
+      "check_id": "VAL-06",
+      "check_name": "No Duplicate Forecast Records",
+      "status": "PASS",
+      "passed": true,
+      "details": "Zero duplicate (geographic_id, forecast_start_date, forecast_end_date) rows across all output tables."
+    },
+    {
+      "check_id": "VAL-07",
+      "check_name": "All Predictions & Uncertainty Bounds Finite",
+      "status": "PASS",
+      "passed": true,
+      "details": "Finite check: cls_prob=True, reg_count=True, intervals=True."
+    },
+    {
+      "check_id": "VAL-08",
+      "check_name": "Non-Negative Regression Counts & Nested Interval Ordering",
+      "status": "PASS",
+      "passed": true,
+      "details": "Min pred=3.8428, Max pred=17.0031; 90%_lo <= 80%_lo <= pred <= 80%_hi <= 90%_hi."
+    },
+    {
+      "check_id": "VAL-09",
+      "check_name": "Classification Probability Range [0, 1] & Threshold Consistency",
+      "status": "PASS",
+      "passed": true,
+      "details": "Probs in [0.0144, 0.7781]; all predicted_class match threshold=0.42."
+    },
+    {
+      "check_id": "VAL-10",
+      "check_name": "Separate Ranking Monotonicity & No Arbitrary Blended Score",
+      "status": "PASS",
+      "passed": true,
+      "details": "cls_monotonic=True, reg_monotonic=True, no_unvalidated_composite_score=True."
+    },
+    {
+      "check_id": "VAL-11",
+      "check_name": "Zero PII or Record-Level Identifiers in Forecast Outputs",
+      "status": "PASS",
+      "passed": true,
+      "details": "Audited all column headers across master, classification, regression, and combined outputs; 0 PII columns found."
+    },
+    {
+      "check_id": "VAL-12",
+      "check_name": "Verified District Centroid Coordinates & Granularity Disclosure",
+      "status": "PASS",
+      "passed": true,
+      "details": "All 40 centroids lie within India geographic bounds and explicitly declare district_administrative_centroid precision."
+    },
+    {
+      "check_id": "VAL-13",
+      "check_name": "Transparent Missing-Feature Audit",
+      "status": "PASS",
+      "passed": true,
+      "details": "Missing values in prospective 58-feature matrix: 0 columns (0 missing cells). Any missing values handled strictly by frozen train-fitted median imputer."
+    },
+    {
+      "check_id": "VAL-14",
+      "check_name": "Small-Count Privacy Suppression Policy Applied (<5 events)",
+      "status": "PASS",
+      "passed": true,
+      "details": "Display suppression active for observed 7d counts < 5; 10 district(s) suppressed in public display field while exact model inputs remain intact."
+    }
+  ]
+}

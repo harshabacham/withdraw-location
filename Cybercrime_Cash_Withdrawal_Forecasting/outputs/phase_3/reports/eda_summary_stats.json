@@ -1,0 +1,230 @@
+{
+  "dataset_disclosure": "SYNTHETIC PROTOTYPE DATA (documented in Phase 2; real I4C/NCRP data unavailable publicly).",
+  "dimensions": {
+    "raw_rows": 45047,
+    "raw_cols": 17,
+    "cleaned_all_events_rows": 44868,
+    "cleaned_all_events_cols": 24,
+    "withdrawal_events_rows": 35900,
+    "withdrawal_events_pct_of_cleaned": 80.012,
+    "non_withdrawal_events_rows": 8968,
+    "panel_rows_post_embargo": 3880,
+    "panel_cols": 66,
+    "unique_districts": 40,
+    "unique_states": 10,
+    "unique_banks_excluding_unknown": 11,
+    "event_date_min": "2024-01-01 00:13:12",
+    "event_date_max": "2025-12-31 21:57:41"
+  },
+  "event_category_distribution_all_cleaned": {
+    "ATM Cash Withdrawal": 15121,
+    "AePS / BC Cash-Out": 9111,
+    "Mule Account Cash-Out": 7620,
+    "UPI Digital Transfer (Non-Cash)": 5839,
+    "Branch Cash Withdrawal": 4048,
+    "Phishing Attempt (No Withdrawal)": 3129
+  },
+  "withdrawal_channel_distribution": {
+    "ATM": 15121,
+    "AePS/BC": 9111,
+    "Mule Cash-Out": 7620,
+    "Branch Counter": 4048
+  },
+  "bank_category_distribution": {
+    "Public Sector": 16769,
+    "Private Sector": 13257,
+    "Payment Bank": 3184,
+    "Cooperative/RRB": 1437,
+    "Unknown": 1253
+  },
+  "top_banks_withdrawal": {
+    "State Bank of India": 8323,
+    "HDFC Bank": 4922,
+    "ICICI Bank": 3904,
+    "Punjab National Bank": 3513,
+    "Axis Bank": 2661,
+    "Bank of Baroda": 2493,
+    "Canara Bank": 2440,
+    "Kotak Mahindra Bank": 1770,
+    "India Post Payments Bank": 1766,
+    "Regional Cooperative Bank": 1437,
+    "Airtel Payments Bank": 1418,
+    "Unknown_Bank": 1253
+  },
+  "state_distribution_withdrawal": {
+    "Maharashtra": 5019,
+    "Delhi": 4127,
+    "Telangana": 3983,
+    "Uttar Pradesh": 3975,
+    "Haryana": 3723,
+    "Karnataka": 3260,
+    "West Bengal": 3124,
+    "Rajasthan": 3016,
+    "Jharkhand": 2899,
+    "Tamil Nadu": 2774
+  },
+  "top_10_districts_withdrawal": {
+    "Bengaluru Urban": 2070,
+    "Mumbai Suburban": 1858,
+    "Hyderabad": 1671,
+    "Gautam Buddha Nagar": 1533,
+    "Pune": 1436,
+    "South Delhi": 1363,
+    "Chennai": 1301,
+    "Gurugram": 1299,
+    "Kolkata": 1244,
+    "West Delhi": 1161
+  },
+  "bottom_5_districts_withdrawal": {
+    "Dakshina Kannada": 402,
+    "Madurai": 400,
+    "Warangal": 385,
+    "Dharwad": 366,
+    "Tiruchirappalli": 359
+  },
+  "district_pareto_concentration_pct": {
+    "top_5_districts_share_pct": 23.87,
+    "top_10_districts_share_pct": 41.6,
+    "top_15_districts_share_pct": 56.39,
+    "top_20_districts_share_pct": 69.1
+  },
+  "temporal_patterns": {
+    "monthly_withdrawal_counts": {
+      "2024-01": 1334,
+      "2024-02": 1258,
+      "2024-03": 1583,
+      "2024-04": 1241,
+      "2024-05": 1593,
+      "2024-06": 1399,
+      "2024-07": 1429,
+      "2024-08": 1480,
+      "2024-09": 1457,
+      "2024-10": 1522,
+      "2024-11": 1589,
+      "2024-12": 1503,
+      "2025-01": 1496,
+      "2025-02": 1372,
+      "2025-03": 1639,
+      "2025-04": 1579,
+      "2025-05": 1506,
+      "2025-06": 1469,
+      "2025-07": 1459,
+      "2025-08": 1440,
+      "2025-09": 1552,
+      "2025-10": 1908,
+      "2025-11": 1644,
+      "2025-12": 1448
+    },
+    "monthly_median_amount_inr": {
+      "2024-01": 19407.55,
+      "2024-02": 19397.23,
+      "2024-03": 17857.32,
+      "2024-04": 18941.38,
+      "2024-05": 17617.13,
+      "2024-06": 19117.1,
+      "2024-07": 18762.19,
+      "2024-08": 19147.18,
+      "2024-09": 18183.72,
+      "2024-10": 19811.8,
+      "2024-11": 18271.62,
+      "2024-12": 18255.69,
+      "2025-01": 18662.82,
+      "2025-02": 18845.78,
+      "2025-03": 18755.99,
+      "2025-04": 17775.11,
+      "2025-05": 18755.22,
+      "2025-06": 17516.85,
+      "2025-07": 19794.7,
+      "2025-08": 19012.07,
+      "2025-09": 19274.59,
+      "2025-10": 19076.62,
+      "2025-11": 18769.72,
+      "2025-12": 18605.65
+    },
+    "peak_month": "2025-10",
+    "peak_month_count": 1908,
+    "lowest_month": "2024-04",
+    "lowest_month_count": 1241,
+    "day_of_week_counts": {
+      "Monday": 5034,
+      "Tuesday": 5140,
+      "Wednesday": 4927,
+      "Thursday": 4799,
+      "Friday": 4798,
+      "Saturday": 5617,
+      "Sunday": 5585
+    },
+    "time_of_day_counts": {
+      "Afternoon (12-17)": 13811,
+      "Morning (06-11)": 11201,
+      "Evening (18-23)": 8054,
+      "Night (00-05)": 2834
+    },
+    "peak_hour": 11,
+    "peak_hour_count": 2605,
+    "lowest_hour": 2,
+    "lowest_hour_count": 338,
+    "median_reporting_lag_hours": 12.466,
+    "p90_reporting_lag_hours": 41.865
+  },
+  "amount_by_bank_category": {
+    "Cooperative/RRB": {
+      "count": 1409,
+      "median": 18244.9,
+      "mean": 40248.46
+    },
+    "Payment Bank": {
+      "count": 3126,
+      "median": 18414.76,
+      "mean": 37450.57
+    },
+    "Private Sector": {
+      "count": 12994,
+      "median": 18714.12,
+      "mean": 39296.72
+    },
+    "Public Sector": {
+      "count": 16403,
+      "median": 18759.01,
+      "mean": 39472.47
+    },
+    "Unknown": {
+      "count": 1228,
+      "median": 18920.73,
+      "mean": 40534.32
+    }
+  },
+  "amount_by_withdrawal_channel": {
+    "ATM": {
+      "count": 14818,
+      "median": 16908.53,
+      "mean": 22007.15
+    },
+    "AePS/BC": {
+      "count": 8930,
+      "median": 8509.97,
+      "mean": 10023.67
+    },
+    "Branch Counter": {
+      "count": 3962,
+      "median": 60102.4,
+      "mean": 87495.87
+    },
+    "Mule Cash-Out": {
+      "count": 7450,
+      "median": 56099.23,
+      "mean": 83137.33
+    }
+  },
+  "panel_count_summary": {
+    "mean": 8.642,
+    "median": 7.0,
+    "std": 6.0323,
+    "variance": 36.3882,
+    "overdispersion_var_over_mean": 4.2106,
+    "min": 0,
+    "max": 47,
+    "zero_rows": 53,
+    "zero_pct": 1.366
+  }
+}

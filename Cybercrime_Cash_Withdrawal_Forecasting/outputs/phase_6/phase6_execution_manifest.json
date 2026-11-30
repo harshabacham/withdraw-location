@@ -1,0 +1,81 @@
+{
+  "forecast_run_id": "FCST-SIH26184-20251231-20261129T065134Z",
+  "run_metadata": {
+    "project": "SIH 2026 - SIH26184: Cybercrime Cash-Withdrawal Location Forecasting",
+    "phase": "Phase 6 - Geographic Analysis & Forecasting",
+    "forecast_run_id": "FCST-SIH26184-20251231-20261129T065134Z",
+    "generated_timestamp_utc": "2026-11-29T06:51:40.442415+00:00",
+    "dataset_disclosure": "Documented Synthetic Indian Prototype Dataset (district-level granularity only; 40 districts across 10 states, 2024-01-01 to 2025-12-31). Outputs represent analytical forecasts of reported withdrawal activity, NOT verified forensic withdrawal locations, ATM-level predictions, or proof of criminal activity.",
+    "geography_distinction_note": "Geographic records distinguish complaint-associated/reported withdrawal geography (synthetic_reported_withdrawal_location and synthetic_reported_transaction_location at district centroid level) from field-verified physical cash-withdrawal locations. No ATM, street, bank-branch, or individual-level precision exists in this dataset.",
+    "geographic_level": "district",
+    "supported_geographic_areas": 40,
+    "forecast_cutoff_date": "2025-12-31",
+    "forecast_start_date": "2026-01-01",
+    "forecast_end_date": "2026-01-07",
+    "forecast_horizon_days": 7,
+    "backtest_reference_window": {
+      "cutoff_date": "2025-12-21",
+      "start_date": "2025-12-22",
+      "end_date": "2025-12-28",
+      "purpose": "Latest completed Test week with observed ground truth for observed-vs-predicted verification only."
+    },
+    "classification_model": {
+      "model_name": "logistic_regression_tuned",
+      "algorithm": "LogisticRegression",
+      "model_version": "phase5_frozen_v1",
+      "decision_threshold": 0.42,
+      "high_activity_count_threshold_tau": 13,
+      "artifact_sha256": "11c68189141d0b870936483dfb1cd269d1d3b1b88d17e19c254350d8aa869eb2",
+      "expected_sha256": "11c68189141d0b870936483dfb1cd269d1d3b1b88d17e19c254350d8aa869eb2"
+    },
+    "regression_model": {
+      "model_name": "xgboost_regressor_tuned",
+      "algorithm": "XGBRegressor",
+      "model_version": "phase5_frozen_v1",
+      "target_variable": "future_7d_withdrawal_count",
+      "artifact_sha256": "5169b3720600e7bbd782cffe711bafc039c66a92bbf54c900a79d8bf900ce2ad",
+      "expected_sha256": "5169b3720600e7bbd782cffe711bafc039c66a92bbf54c900a79d8bf900ce2ad"
+    },
+    "privacy_and_governance": {
+      "pii_present": false,
+      "record_level_outputs_included": false,
+      "small_count_suppression_threshold": 5,
+      "human_verification_required": true,
+      "responsible_use_statement": "Analytical decision-support forecasts only. Must not be used as sole basis for enforcement action, attribution, or accusations against individuals or institutions."
+    },
+    "runtime_environment": {
+      "python_version": "3.11.2"
+    }
+  },
+  "validation_summary": {
+    "status": "ALL_CHECKS_PASSED",
+    "passed": 14,
+    "total": 14
+  },
+  "artifacts": {
+    "geographic_master_csv": "data/geographic/reference/geographic_master_districts.csv",
+    "geographic_master_json": "data/geographic/reference/geographic_master_districts.json",
+    "geographic_unit_spec": "data/geographic/metadata/geographic_unit_spec.json",
+    "boundary_status": "data/geographic/boundaries/boundary_status.json",
+    "historical_district_csv": "outputs/phase_6/historical_analysis/historical_district_summary.csv",
+    "historical_state_csv": "outputs/phase_6/historical_analysis/historical_state_summary.csv",
+    "historical_summary_json": "outputs/phase_6/historical_analysis/historical_geographic_summary.json",
+    "historical_vs_predicted_csv": "outputs/phase_6/historical_analysis/historical_vs_predicted_7d_comparison.csv",
+    "latest_week_backtest_csv": "outputs/phase_6/historical_analysis/latest_completed_week_backtest_comparison.csv",
+    "classification_forecasts_csv": "outputs/phase_6/classification_forecasts/classification_forecasts.csv",
+    "classification_forecasts_json": "outputs/phase_6/classification_forecasts/classification_forecasts.json",
+    "regression_forecasts_csv": "outputs/phase_6/regression_forecasts/regression_forecasts.csv",
+    "regression_forecasts_json": "outputs/phase_6/regression_forecasts/regression_forecasts.json",
+    "classification_ranking_csv": "outputs/phase_6/geographic_rankings/classification_ranking.csv",
+    "regression_ranking_csv": "outputs/phase_6/geographic_rankings/regression_ranking.csv",
+    "ranking_comparison_csv": "outputs/phase_6/geographic_rankings/ranking_comparison_and_disagreements.csv",
+    "combined_forecasts_csv": "outputs/phase_6/geographic_rankings/combined_geographic_forecasts.csv",
+    "combined_forecasts_json": "outputs/phase_6/geographic_rankings/combined_geographic_forecasts.json",
+    "uncertainty_report_json": "outputs/phase_6/validation/uncertainty_report.json",
+    "validation_report_json": "outputs/phase_6/validation/forecast_validation_report.json",
+    "folium_map_html": "outputs/phase_6/maps/india_cybercrime_forecast_folium_map.html",
+    "plotly_map_html": "outputs/phase_6/maps/india_cybercrime_forecast_plotly_map.html",
+    "visualizations_dir": "outputs/phase_6/visualizations/",
+    "visualizations_count": 10
+  }
+}

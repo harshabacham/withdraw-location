@@ -1,0 +1,86 @@
+{
+  "random_seed": 42,
+  "forecast_horizon_days": 7,
+  "classification": {
+    "target_column": "high_activity",
+    "logistic_regression": {
+      "C": 0.5,
+      "max_iter": 1000,
+      "solver": "lbfgs",
+      "class_weight_candidates": [null, "balanced"],
+      "primary_class_weight": "balanced"
+    },
+    "decision_tree": {
+      "max_depth_candidates": [3, 4, 5, 6, 8],
+      "min_samples_split": 20,
+      "min_samples_leaf": 10,
+      "class_weight_candidates": [null, "balanced"],
+      "primary_config": {
+        "max_depth": 5,
+        "min_samples_split": 20,
+        "min_samples_leaf": 10,
+        "class_weight": "balanced"
+      }
+    },
+    "random_forest": {
+      "n_estimators": 300,
+      "max_depth": 8,
+      "min_samples_split": 15,
+      "min_samples_leaf": 6,
+      "max_features": "sqrt",
+      "class_weight_candidates": [null, "balanced_subsample"],
+      "primary_class_weight": "balanced_subsample"
+    },
+    "xgboost": {
+      "n_estimators": 250,
+      "learning_rate": 0.04,
+      "max_depth": 4,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.5,
+      "reg_lambda": 2.0,
+      "min_child_weight": 5
+    }
+  },
+  "regression": {
+    "target_column": "future_7d_withdrawal_count",
+    "linear_regression": {
+      "fit_intercept": true,
+      "allow_silent_clipping": false
+    },
+    "decision_tree": {
+      "max_depth_candidates": [3, 4, 5, 6, 8],
+      "min_samples_split": 20,
+      "min_samples_leaf": 10,
+      "primary_config": {
+        "max_depth": 5,
+        "min_samples_split": 20,
+        "min_samples_leaf": 10
+      }
+    },
+    "random_forest": {
+      "n_estimators": 300,
+      "max_depth": 10,
+      "min_samples_split": 12,
+      "min_samples_leaf": 5,
+      "max_features": 0.6
+    },
+    "poisson_regression": {
+      "alpha_candidates": [0.01, 0.1, 0.5, 1.0, 2.0],
+      "primary_alpha": 0.5,
+      "max_iter": 1000
+    },
+    "xgboost": {
+      "n_estimators": 250,
+      "learning_rate": 0.04,
+      "max_depth": 4,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.5,
+      "reg_lambda": 2.0,
+      "min_child_weight": 5,
+      "objective_candidates": ["reg:squarederror", "count:poisson"],
+      "primary_objective": "count:poisson"
+    }
+  }
+}

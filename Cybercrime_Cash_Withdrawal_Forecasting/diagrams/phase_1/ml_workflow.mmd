@@ -1,0 +1,32 @@
+%% SIH 2026 (SIH26184) - Cybercrime Cash-Withdrawal Location Forecasting
+%% Phase 1: Separate Offline Model Training vs. Online Forecast Inference Workflow
+
+flowchart TB
+    subgraph OFFLINE["OFFLINE SUPERVISED TRAINING & CHRONOLOGICAL VALIDATION (Phases 3-5)"]
+        direction TB
+        O1["1. Validated Historical Dataset<br/>(PII-Free, Standardized Geo & Timestamps)"]
+        O2["2. Point-in-Time Panel Builder<br/>Rows: (geo_unit, reference_date t)<br/>Features <= t | Target in (t, t + 7d]"]
+        O3["3. Chronological Partitioning + 7d Embargo<br/>Train (~60-70%) | Gap | Val (~15-20%) | Gap | Locked Test (~15-20%)"]
+        O4["4. Fit Preprocessing Strictly on TRAIN<br/>Imputers, Scalers, OHE + Compute tau_train"]
+        O5["5. Train Supervised Models + Naive Baselines<br/>Classifiers: LR, DT, RF, XGBoost<br/>Regressors: Linear, DT, Poisson, RF, XGBoost<br/>Baselines: Dummy, HistMean, Prev7d, MA4W"]
+        O6["6. Expanding-Window CV & Validation Tuning<br/>Tune Hyperparams + Classifier Prob Threshold theta_val"]
+        O7["7. Single Locked TEST Evaluation<br/>Compute PR-AUC, F1, P@K, MAE, RMSE, Deviance + SHAP<br/>Run Anti-Leakage & Target-Shuffle Audit"]
+        O8["8. Serialize Approved Model Bundle via Joblib<br/>Store Version, Split Dates, tau_train & Metrics in SQLite"]
+
+        O1 --> O2 --> O3 --> O4 --> O5 --> O6 --> O7 --> O8
+    end
+
+    subgraph ONLINE["ONLINE FORECAST INFERENCE & REPORTING WORKFLOW (Phases 6-7)"]
+        direction TB
+        N1["1. Authorized User Login (RBAC)<br/>Select Approved Dataset, Region, Ref Date t, Horizon H"]
+        N2["2. Run Validation & Point-in-Time Filter<br/>Keep Strictly Records with Timestamp <= t"]
+        N3["3. Compute Inference Features<br/>(Shared Modular Feature Pipeline)"]
+        N4["4. Load Frozen Joblib Bundle<br/>(Trained Preprocessors + Classifier + Regressor)"]
+        N5["5. Generate Dual Supervised Predictions<br/>P(high_activity = 1) + Predicted 7d Count"]
+        N6["6. Geographic Forecast Fusion<br/>Rank Areas, Compare vs. Historical MA4W,<br/>Attach Validation Error Bands & Local SHAP Drivers"]
+        N7["7. Display Separated Layers on Dashboard<br/>(Historical Observed vs. Model-Predicted Future)<br/>Export Actionable Intelligence Report + Audit Log"]
+
+        N1 --> N2 --> N3 --> N4 --> N5 --> N6 --> N7
+    end
+
+    O8 ==>|"Frozen Versioned Bundle (No Retraining / No Leakage)"| N4

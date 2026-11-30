@@ -1,0 +1,78 @@
+{
+  "rows_input": 45047,
+  "columns_input": 17,
+  "operations": [
+    {
+      "step": "standardize_column_names",
+      "original_issue": "Potential mixed-case or whitespace in column headers.",
+      "cleaning_method": "Strip whitespace and convert headers to snake_case.",
+      "affected_records": 0,
+      "details": {
+        "renamed_columns": {}
+      },
+      "reason": "Guarantees deterministic schema references across all pipeline stages."
+    },
+    {
+      "step": "resolve_literal_none_channel",
+      "original_issue": "Literal 'None' in CSV withdrawal_channel was misread as NaN by default pandas NA parsing in Phase 2.",
+      "cleaning_method": "Read CSV with explicit NA list preserving literal 'None', then recode to 'No_Withdrawal'.",
+      "affected_records": 3142,
+      "reason": "Distinguishes true non-withdrawal phishing complaints from genuinely missing channel metadata."
+    },
+    {
+      "step": "normalize_district_names",
+      "original_issue": "Raw district had 80 unique variants due to leading/trailing spaces and lowercase casing.",
+      "cleaning_method": "Strip whitespace, collapse spaces, and apply canonical Indian district title-casing/overrides.",
+      "affected_records": 675,
+      "details": {
+        "unique_before": 80,
+        "unique_after": 40
+      },
+      "reason": "Prevents splitting a single district's event counts across multiple spelling variants."
+    },
+    {
+      "step": "normalize_bank_names",
+      "original_issue": "Raw bank_name had 22 variants due to UPPERCASE duplicates.",
+      "cleaning_method": "Map stripped case-insensitive strings to canonical RBI bank names.",
+      "affected_records": 867,
+      "details": {
+        "unique_before": 22,
+        "unique_after": 11
+      },
+      "reason": "Ensures accurate unique bank counts and Herfindahl-Hirschman bank concentration (HHI)."
+    },
+    {
+      "step": "parse_event_timestamp",
+      "original_issue": "Timestamps stored as raw strings.",
+      "cleaning_method": "Parse to pandas datetime64[ns] via pd.to_datetime(errors='coerce').",
+      "affected_records": 45047,
+      "details": {
+        "unparseable_count": 0
+      },
+      "reason": "Enables exact chronological sorting, cutoff filtering, and temporal feature extraction."
+    },
+    {
+      "step": "flag_and_null_inverted_reported_timestamps",
+      "original_issue": "12 records had complaint_reported_timestamp earlier than event_timestamp.",
+      "cleaning_method": "Set boolean audit flag 'flag_reported_before_event' and set invalid reported timestamp to NaT (retaining row & valid event_timestamp).",
+      "affected_records": 12,
+      "reason": "Prevents impossible negative reporting lags while preserving valid geographic-temporal incident counts."
+    },
+    {
+      "step": "flag_and_null_negative_amounts",
+      "original_issue": "14 records contained impossible negative transaction_amount values.",
+      "cleaning_method": "Record audit flag 'flag_negative_amount_raw' and set negative amounts to NaN instead of deleting rows or guessing positive sign.",
+      "affected_records": 14,
+      "reason": "Avoids distorting financial means/totals while preserving valid event counts and audit traceability."
+    },
+    {
+      "step": "validate_india_coordinate_bounds",
+      "original_issue": "Verify all populated district centroids lie within India bounding box [6-38N, 68-98E].",
+      "cleaning_method": "Coerce to float64 and null out any out-of-bounds entries without inventing coordinates.",
+      "affected_records": 0,
+      "reason": "Ensures coordinate validity prior to geographic aggregation."
+    }
+  ],
+  "rows_output": 45047,
+  "columns_output": 19
+}

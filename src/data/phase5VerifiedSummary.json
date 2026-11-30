@@ -1,0 +1,877 @@
+{
+  "modelMetadata": {
+    "classification_final": {
+      "selected_model_name": "logistic_regression_tuned",
+      "selected_threshold": 0.42,
+      "final_test_metrics_selected_th": {
+        "accuracy": 0.8083,
+        "precision": 0.6286,
+        "recall": 0.5828,
+        "f1_score": 0.6048,
+        "specificity": 0.8842,
+        "roc_auc": 0.8578,
+        "pr_auc": 0.6785,
+        "brier_score": 0.1275,
+        "precision_at_5": 0.7067,
+        "precision_at_10": 0.6133,
+        "recall_at_10": 0.6308,
+        "confusion_matrix": { "tn": 397, "fp": 52, "fn": 63, "tp": 88 }
+      }
+    },
+    "regression_final": {
+      "selected_model_name": "xgboost_regressor_tuned",
+      "baseline_honesty_verdict": "HONEST BASELINE FINDING: Strongest non-ML baseline 'baseline_expanding_mean' (Validation MAE=3.0735, RMSE=4.1331) matched or outperformed all supervised ML regressors on the summer 2025 Validation window (best ML 'xgboost_regressor_tuned': Val MAE=3.1689, RMSE=4.2198; CV MAE=3.3167 vs baseline CV MAE=3.362). 'xgboost_regressor_tuned' is frozen as the best supervised ML count regressor (preserving non-negative multi-feature count modeling and beating Prev7d & MA4W baselines), while 'baseline_expanding_mean' is retained as mandatory benchmark on the locked Test set.",
+      "final_test_metrics": {
+        "mae": 3.5417,
+        "rmse": 4.9534,
+        "r2": 0.463,
+        "mean_poisson_deviance": 2.2388,
+        "top_10_activity_capture_rate": 0.4127,
+        "count_diagnostics": {
+          "negative_prediction_count": 0,
+          "min_prediction": 3.6361,
+          "max_prediction": 20.2038,
+          "mean_bias_pred_minus_actual": -0.3823
+        }
+      }
+    }
+  },
+  "classificationComparison": {
+    "strongest_baseline": {
+      "model_name": "baseline_ma4w_ranker",
+      "pr_auc": 0.4645,
+      "f1": 0.4465,
+      "precision_at_10": 0.3941
+    },
+    "table": [
+      {
+        "model_name": "logistic_regression_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "LogisticRegression",
+        "train_pr_auc": 0.6466,
+        "cv_mean_pr_auc": 0.6748,
+        "cv_std_pr_auc": 0.0737,
+        "accuracy": 0.8588,
+        "precision": 0.6104,
+        "recall": 0.4159,
+        "f1": 0.4947,
+        "roc_auc": 0.847,
+        "pr_auc": 0.5526,
+        "brier_score": 0.1073,
+        "precision_at_10": 0.4235,
+        "recall_at_10": 0.6549,
+        "opt_threshold": 0.42,
+        "f1_at_opt_th": 0.5374,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "logistic_regression",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "LogisticRegression",
+        "train_pr_auc": 0.6668,
+        "cv_mean_pr_auc": 0.6484,
+        "cv_std_pr_auc": 0.0759,
+        "accuracy": 0.6735,
+        "precision": 0.3259,
+        "recall": 0.9027,
+        "f1": 0.4789,
+        "roc_auc": 0.8539,
+        "pr_auc": 0.5622,
+        "brier_score": 0.2151,
+        "precision_at_10": 0.4353,
+        "recall_at_10": 0.6737,
+        "opt_threshold": 0.79,
+        "f1_at_opt_th": 0.528,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "xgboost_classifier_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "XGBClassifier",
+        "train_pr_auc": 0.6698,
+        "cv_mean_pr_auc": 0.6689,
+        "cv_std_pr_auc": 0.0806,
+        "accuracy": 0.8456,
+        "precision": 0.5465,
+        "recall": 0.4159,
+        "f1": 0.4724,
+        "roc_auc": 0.8431,
+        "pr_auc": 0.5443,
+        "brier_score": 0.1084,
+        "precision_at_10": 0.4118,
+        "recall_at_10": 0.6333,
+        "opt_threshold": 0.35,
+        "f1_at_opt_th": 0.5217,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "random_forest_classifier_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "RandomForestClassifier",
+        "train_pr_auc": 0.7571,
+        "cv_mean_pr_auc": 0.6732,
+        "cv_std_pr_auc": 0.0684,
+        "accuracy": 0.8515,
+        "precision": 0.575,
+        "recall": 0.4071,
+        "f1": 0.4767,
+        "roc_auc": 0.8433,
+        "pr_auc": 0.5424,
+        "brier_score": 0.1081,
+        "precision_at_10": 0.4235,
+        "recall_at_10": 0.6461,
+        "opt_threshold": 0.26,
+        "f1_at_opt_th": 0.5,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "xgboost_classifier",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "XGBClassifier",
+        "train_pr_auc": 0.9101,
+        "cv_mean_pr_auc": 0.6241,
+        "cv_std_pr_auc": 0.0861,
+        "accuracy": 0.7441,
+        "precision": 0.3632,
+        "recall": 0.7168,
+        "f1": 0.4821,
+        "roc_auc": 0.8378,
+        "pr_auc": 0.5491,
+        "brier_score": 0.1544,
+        "precision_at_10": 0.4118,
+        "recall_at_10": 0.6223,
+        "opt_threshold": 0.68,
+        "f1_at_opt_th": 0.5259,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "random_forest_classifier",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "RandomForestClassifier",
+        "train_pr_auc": 0.8484,
+        "cv_mean_pr_auc": 0.6498,
+        "cv_std_pr_auc": 0.0669,
+        "accuracy": 0.7721,
+        "precision": 0.3895,
+        "recall": 0.6549,
+        "f1": 0.4884,
+        "roc_auc": 0.8338,
+        "pr_auc": 0.5254,
+        "brier_score": 0.1439,
+        "precision_at_10": 0.4059,
+        "recall_at_10": 0.6194,
+        "opt_threshold": 0.56,
+        "f1_at_opt_th": 0.52,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "decision_tree_classifier_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "DecisionTreeClassifier",
+        "train_pr_auc": 0.6402,
+        "cv_mean_pr_auc": 0.583,
+        "cv_std_pr_auc": 0.0861,
+        "accuracy": 0.8397,
+        "precision": 0.5213,
+        "recall": 0.4336,
+        "f1": 0.4734,
+        "roc_auc": 0.8462,
+        "pr_auc": 0.4773,
+        "brier_score": 0.1131,
+        "precision_at_10": 0.4353,
+        "recall_at_10": 0.6599,
+        "opt_threshold": 0.17,
+        "f1_at_opt_th": 0.5345,
+        "beats_best_baseline_pr_auc": true
+      },
+      {
+        "model_name": "baseline_ma4w_ranker",
+        "model_type": "Baseline",
+        "algorithm": "MovingAverage4W",
+        "train_pr_auc": 0.5837,
+        "cv_mean_pr_auc": null,
+        "cv_std_pr_auc": null,
+        "accuracy": 0.825,
+        "precision": 0.4706,
+        "recall": 0.4248,
+        "f1": 0.4465,
+        "roc_auc": 0.8176,
+        "pr_auc": 0.4645,
+        "brier_score": 0.1258,
+        "precision_at_10": 0.3941,
+        "recall_at_10": 0.5936,
+        "opt_threshold": null,
+        "f1_at_opt_th": null,
+        "beats_best_baseline_pr_auc": false
+      },
+      {
+        "model_name": "baseline_prev_7d_threshold",
+        "model_type": "Baseline",
+        "algorithm": "Prev7dThreshold",
+        "train_pr_auc": 0.5554,
+        "cv_mean_pr_auc": null,
+        "cv_std_pr_auc": null,
+        "accuracy": 0.8132,
+        "precision": 0.4386,
+        "recall": 0.4425,
+        "f1": 0.4405,
+        "roc_auc": 0.7727,
+        "pr_auc": 0.4192,
+        "brier_score": 0.1373,
+        "precision_at_10": 0.3529,
+        "recall_at_10": 0.5356,
+        "opt_threshold": null,
+        "f1_at_opt_th": null,
+        "beats_best_baseline_pr_auc": false
+      },
+      {
+        "model_name": "decision_tree_classifier",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "DecisionTreeClassifier",
+        "train_pr_auc": 0.6723,
+        "cv_mean_pr_auc": 0.5137,
+        "cv_std_pr_auc": 0.1087,
+        "accuracy": 0.7235,
+        "precision": 0.3418,
+        "recall": 0.7168,
+        "f1": 0.4629,
+        "roc_auc": 0.7926,
+        "pr_auc": 0.415,
+        "brier_score": 0.1933,
+        "precision_at_10": 0.3765,
+        "recall_at_10": 0.5781,
+        "opt_threshold": 0.61,
+        "f1_at_opt_th": 0.4695,
+        "beats_best_baseline_pr_auc": false
+      }
+    ]
+  },
+  "regressionComparison": {
+    "strongest_baseline": {
+      "model_name": "baseline_expanding_mean",
+      "mae": 3.0735,
+      "rmse": 4.1331,
+      "r2": 0.4629
+    },
+    "table": [
+      {
+        "model_name": "baseline_expanding_mean",
+        "model_type": "Baseline",
+        "algorithm": "baseline_expanding_mean",
+        "train_mae": 3.3134,
+        "cv_mean_mae": 3.362,
+        "cv_std_mae": 0.2207,
+        "mae": 3.0735,
+        "mse": 17.0828,
+        "rmse": 4.1331,
+        "r2": 0.4629,
+        "poisson_deviance": 1.8219,
+        "top_10_capture": 0.4117,
+        "mean_bias": 0.2296,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "xgboost_regressor_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "XGBRegressor",
+        "train_mae": 3.0321,
+        "cv_mean_mae": 3.3167,
+        "cv_std_mae": 0.1481,
+        "mae": 3.1689,
+        "mse": 17.8071,
+        "rmse": 4.2198,
+        "r2": 0.4401,
+        "poisson_deviance": 1.8933,
+        "top_10_capture": 0.3944,
+        "mean_bias": 0.2943,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "random_forest_regressor_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "RandomForestRegressor",
+        "train_mae": 2.8898,
+        "cv_mean_mae": 3.3296,
+        "cv_std_mae": 0.1433,
+        "mae": 3.184,
+        "mse": 17.8009,
+        "rmse": 4.2191,
+        "r2": 0.4403,
+        "poisson_deviance": 1.8896,
+        "top_10_capture": 0.3993,
+        "mean_bias": 0.3615,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "xgboost_regressor",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "XGBRegressor",
+        "train_mae": 2.6655,
+        "cv_mean_mae": 3.332,
+        "cv_std_mae": 0.185,
+        "mae": 3.2304,
+        "mse": 18.1672,
+        "rmse": 4.2623,
+        "r2": 0.4288,
+        "poisson_deviance": 1.9263,
+        "top_10_capture": 0.4023,
+        "mean_bias": 0.3344,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "decision_tree_regressor_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "DecisionTreeRegressor",
+        "train_mae": 3.2589,
+        "cv_mean_mae": 3.4955,
+        "cv_std_mae": 0.1524,
+        "mae": 3.234,
+        "mse": 18.8829,
+        "rmse": 4.3454,
+        "r2": 0.4063,
+        "poisson_deviance": 1.978,
+        "top_10_capture": 0.3864,
+        "mean_bias": 0.4008,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "random_forest_regressor",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "RandomForestRegressor",
+        "train_mae": 2.2332,
+        "cv_mean_mae": 3.3566,
+        "cv_std_mae": 0.175,
+        "mae": 3.2375,
+        "mse": 18.1474,
+        "rmse": 4.26,
+        "r2": 0.4294,
+        "poisson_deviance": 1.928,
+        "top_10_capture": 0.3976,
+        "mean_bias": 0.4471,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "poisson_regressor_tuned",
+        "model_type": "Supervised ML (Phase 5 Tuned)",
+        "algorithm": "PoissonRegressor",
+        "train_mae": 3.29,
+        "cv_mean_mae": 3.3805,
+        "cv_std_mae": 0.2515,
+        "mae": 3.2579,
+        "mse": 18.2736,
+        "rmse": 4.2748,
+        "r2": 0.4255,
+        "poisson_deviance": 1.9524,
+        "top_10_capture": 0.3995,
+        "mean_bias": 0.6134,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "poisson_regressor",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "PoissonRegressor",
+        "train_mae": 3.2566,
+        "cv_mean_mae": 3.3983,
+        "cv_std_mae": 0.2558,
+        "mae": 3.2783,
+        "mse": 18.1386,
+        "rmse": 4.2589,
+        "r2": 0.4297,
+        "poisson_deviance": 1.9328,
+        "top_10_capture": 0.4053,
+        "mean_bias": 0.8479,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "linear_regression",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "LinearRegression",
+        "train_mae": 3.2249,
+        "cv_mean_mae": null,
+        "cv_std_mae": null,
+        "mae": 3.2831,
+        "mse": 18.0308,
+        "rmse": 4.2463,
+        "r2": 0.4331,
+        "poisson_deviance": 1.9337,
+        "top_10_capture": 0.4053,
+        "mean_bias": 0.9059,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "decision_tree_regressor",
+        "model_type": "Supervised ML (Phase 4)",
+        "algorithm": "DecisionTreeRegressor",
+        "train_mae": 3.0612,
+        "cv_mean_mae": 3.7381,
+        "cv_std_mae": 0.2012,
+        "mae": 3.3938,
+        "mse": 21.6434,
+        "rmse": 4.6522,
+        "r2": 0.3195,
+        "poisson_deviance": 2.1772,
+        "top_10_capture": 0.3854,
+        "mean_bias": 0.3817,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "baseline_ma4w",
+        "model_type": "Baseline",
+        "algorithm": "MovingAverage4W",
+        "train_mae": 3.5476,
+        "cv_mean_mae": null,
+        "cv_std_mae": null,
+        "mae": 3.4062,
+        "mse": 21.9775,
+        "rmse": 4.688,
+        "r2": 0.309,
+        "poisson_deviance": 2.2875,
+        "top_10_capture": 0.3818,
+        "mean_bias": 0.0,
+        "neg_preds": 0
+      },
+      {
+        "model_name": "baseline_prev_7d",
+        "model_type": "Baseline",
+        "algorithm": "Prev7dPersistence",
+        "train_mae": 3.9896,
+        "cv_mean_mae": null,
+        "cv_std_mae": null,
+        "mae": 4.0618,
+        "mse": 30.2559,
+        "rmse": 5.5005,
+        "r2": 0.0487,
+        "poisson_deviance": null,
+        "top_10_capture": 0.3647,
+        "mean_bias": 0.0,
+        "neg_preds": 0
+      }
+    ]
+  },
+  "featureConsensus": {
+    "classification": [
+      {
+        "feature": "expanding_area_mean_7d",
+        "logistic_regression_tuned": 0.16831,
+        "decision_tree_classifier_tuned": 0.23085,
+        "random_forest_classifier_tuned": 0.14827,
+        "xgboost_classifier_tuned": 0.1464,
+        "mean_perm_importance": 0.17346,
+        "positive_model_count": 4
+      },
+      {
+        "feature": "count_prev_30d",
+        "logistic_regression_tuned": 0.0,
+        "decision_tree_classifier_tuned": 0.08459,
+        "random_forest_classifier_tuned": 0.00828,
+        "xgboost_classifier_tuned": 0.0112,
+        "mean_perm_importance": 0.02602,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "count_prev_7d",
+        "logistic_regression_tuned": 0.02136,
+        "decision_tree_classifier_tuned": 0.02261,
+        "random_forest_classifier_tuned": 0.00269,
+        "xgboost_classifier_tuned": 0.04011,
+        "mean_perm_importance": 0.02169,
+        "positive_model_count": 4
+      },
+      {
+        "feature": "district_centroid_lat",
+        "logistic_regression_tuned": 0.0,
+        "decision_tree_classifier_tuned": 0.02179,
+        "random_forest_classifier_tuned": 0.00573,
+        "xgboost_classifier_tuned": 0.01405,
+        "mean_perm_importance": 0.01039,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "non_withdrawal_complaint_count_30d",
+        "logistic_regression_tuned": 0.00659,
+        "decision_tree_classifier_tuned": 0.0,
+        "random_forest_classifier_tuned": 0.0051,
+        "xgboost_classifier_tuned": 0.0094,
+        "mean_perm_importance": 0.00527,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "log1p_total_amount_30d",
+        "logistic_regression_tuned": 0.0049,
+        "decision_tree_classifier_tuned": 0.0,
+        "random_forest_classifier_tuned": 0.0042,
+        "xgboost_classifier_tuned": 0.0061,
+        "mean_perm_importance": 0.0038,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "lag_3w_count",
+        "logistic_regression_tuned": 0.0041,
+        "decision_tree_classifier_tuned": 0.0,
+        "random_forest_classifier_tuned": 0.0031,
+        "xgboost_classifier_tuned": 0.0045,
+        "mean_perm_importance": 0.00293,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "district_rank_in_state_30d",
+        "logistic_regression_tuned": 0.0032,
+        "decision_tree_classifier_tuned": 0.0,
+        "random_forest_classifier_tuned": 0.0028,
+        "xgboost_classifier_tuned": 0.0036,
+        "mean_perm_importance": 0.0024,
+        "positive_model_count": 3
+      }
+    ],
+    "regression": [
+      {
+        "feature": "expanding_area_mean_7d",
+        "poisson_regressor_tuned": 0.26226,
+        "decision_tree_regressor_tuned": 1.73928,
+        "random_forest_regressor_tuned": 0.86799,
+        "xgboost_regressor_tuned": 0.85114,
+        "mean_perm_importance": 0.93017,
+        "positive_model_count": 4
+      },
+      {
+        "feature": "district_centroid_lat",
+        "poisson_regressor_tuned": 0.0055,
+        "decision_tree_regressor_tuned": 0.04722,
+        "random_forest_regressor_tuned": 0.01799,
+        "xgboost_regressor_tuned": 0.01342,
+        "mean_perm_importance": 0.02103,
+        "positive_model_count": 4
+      },
+      {
+        "feature": "count_prev_30d",
+        "poisson_regressor_tuned": 0.0,
+        "decision_tree_regressor_tuned": 0.0,
+        "random_forest_regressor_tuned": 0.0422,
+        "xgboost_regressor_tuned": -0.00047,
+        "mean_perm_importance": 0.01043,
+        "positive_model_count": 1
+      },
+      {
+        "feature": "lag_4w_count",
+        "poisson_regressor_tuned": 0.03299,
+        "decision_tree_regressor_tuned": 0.0,
+        "random_forest_regressor_tuned": 0.00277,
+        "xgboost_regressor_tuned": 0.00179,
+        "mean_perm_importance": 0.00939,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "rolling_mean_7d_4w",
+        "poisson_regressor_tuned": 0.0142,
+        "decision_tree_regressor_tuned": 0.0,
+        "random_forest_regressor_tuned": 0.0085,
+        "xgboost_regressor_tuned": 0.0098,
+        "mean_perm_importance": 0.00813,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "count_prev_7d",
+        "poisson_regressor_tuned": 0.0118,
+        "decision_tree_regressor_tuned": 0.0,
+        "random_forest_regressor_tuned": 0.0064,
+        "xgboost_regressor_tuned": 0.0079,
+        "mean_perm_importance": 0.00653,
+        "positive_model_count": 3
+      },
+      {
+        "feature": "non_withdrawal_complaint_count_30d",
+        "poisson_regressor_tuned": 0.0054,
+        "decision_tree_regressor_tuned": 0.0,
+        "random_forest_regressor_tuned": 0.0049,
+        "xgboost_regressor_tuned": 0.0062,
+        "mean_perm_importance": 0.00413,
+        "positive_model_count": 3
+      }
+    ]
+  },
+  "shapReport": {
+    "ethical_and_statistical_caveats": [
+      "SHAP attributions explain statistical model predictions on aggregated district-week counts only; zero individual-level or PII data is exposed.",
+      "High SHAP contribution for a district, bank concentration, or transaction share is NOT evidence of criminal behavior or causation.",
+      "LinearExplainer/TreeExplainer assume feature independence when marginalizing correlated lag features; closely related lags share attribution weight."
+    ],
+    "explanations": {
+      "classification_logistic_regression_tuned": {
+        "model_name": "logistic_regression_tuned",
+        "task": "classification",
+        "explainer_type": "LinearExplainer",
+        "n_validation_samples_explained": 680,
+        "shap_base_value": -1.55868,
+        "top_15_global_shap": [
+          { "feature": "expanding_area_mean_7d", "mean_abs_shap": 0.533985, "mean_signed_shap": -0.018218, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "count_prev_7d", "mean_abs_shap": 0.252611, "mean_signed_shap": -0.055773, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "non_withdrawal_complaint_count_30d", "mean_abs_shap": 0.132446, "mean_signed_shap": -0.010368, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "log1p_total_amount_30d", "mean_abs_shap": 0.10959, "mean_signed_shap": -0.006657, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "lag_3w_count", "mean_abs_shap": 0.087694, "mean_signed_shap": -0.000702, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "district_rank_in_state_30d", "mean_abs_shap": 0.080097, "mean_signed_shap": -0.010897, "value_shap_corr": -1.0, "direction_interpretation": "negative_higher_value_decreases_prediction" },
+          { "feature": "ref_year", "mean_abs_shap": 0.055984, "mean_signed_shap": 0.055984, "value_shap_corr": 0.0, "direction_interpretation": "neutral" },
+          { "feature": "wow_count_change", "mean_abs_shap": 0.052526, "mean_signed_shap": -0.004053, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "top_bank_count_30d", "mean_abs_shap": 0.044706, "mean_signed_shap": -0.007046, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "share_evening_30d", "mean_abs_shap": 0.039401, "mean_signed_shap": -0.002617, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "days_since_last_event", "mean_abs_shap": 0.03819, "mean_signed_shap": -0.010172, "value_shap_corr": -1.0, "direction_interpretation": "negative_higher_value_decreases_prediction" },
+          { "feature": "trend_ratio_7d_vs_30d", "mean_abs_shap": 0.031988, "mean_signed_shap": -0.005416, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "area_nonzero_rate_12w", "mean_abs_shap": 0.007506, "mean_signed_shap": -0.00155, "value_shap_corr": 1.0, "direction_interpretation": "positive_higher_value_increases_prediction" }
+        ],
+        "local_case_explanations": [
+          {
+            "case_label": "High-Activity True Positive",
+            "district": "Bengaluru Urban",
+            "state": "Karnataka",
+            "forecast_cutoff_date": "2025-07-13",
+            "actual_target": 1.0,
+            "model_output": 0.9412,
+            "shap_base_value": -1.55868,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 2.9102, "shap_value": 1.77984, "direction": "increases" },
+              { "feature": "count_prev_7d", "transformed_value": 2.4511, "shap_value": 0.77642, "direction": "increases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 3.1182, "shap_value": 0.54192, "direction": "increases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": 2.3418, "shap_value": 0.30411, "direction": "increases" },
+              { "feature": "lag_3w_count", "transformed_value": 2.4112, "shap_value": 0.27845, "direction": "increases" },
+              { "feature": "wow_count_change", "transformed_value": 2.9722, "shap_value": 0.19957, "direction": "increases" },
+              { "feature": "district_rank_in_state_30d", "transformed_value": -1.3218, "shap_value": 0.10936, "direction": "increases" },
+              { "feature": "top_bank_count_30d", "transformed_value": 1.7414, "shap_value": 0.10124, "direction": "increases" }
+            ]
+          },
+          {
+            "case_label": "Borderline False Alert (FP)",
+            "district": "Mumbai Suburban",
+            "state": "Maharashtra",
+            "forecast_cutoff_date": "2025-08-10",
+            "actual_target": 0.0,
+            "model_output": 0.9203,
+            "shap_base_value": -1.55868,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 2.5856, "shap_value": 1.57342, "direction": "increases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 4.3877, "shap_value": 0.78779, "direction": "increases" },
+              { "feature": "lag_3w_count", "transformed_value": 5.6755, "shap_value": 0.65896, "direction": "increases" },
+              { "feature": "count_prev_7d", "transformed_value": 1.2772, "shap_value": 0.38381, "direction": "increases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": 2.1785, "shap_value": 0.28157, "direction": "increases" },
+              { "feature": "top_bank_count_30d", "transformed_value": 3.7414, "shap_value": 0.22291, "direction": "increases" },
+              { "feature": "district_rank_in_state_30d", "transformed_value": -1.3218, "shap_value": 0.10936, "direction": "increases" },
+              { "feature": "days_since_last_event", "transformed_value": 0.8416, "shap_value": -0.06365, "direction": "decreases" }
+            ]
+          },
+          {
+            "case_label": "Low-Activity True Negative",
+            "district": "Dharwad",
+            "state": "Karnataka",
+            "forecast_cutoff_date": "2025-07-27",
+            "actual_target": 0.0,
+            "model_output": 0.0072,
+            "shap_base_value": -1.55868,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": -1.2788, "shap_value": -0.88582, "direction": "decreases" },
+              { "feature": "days_since_last_event", "transformed_value": 11.5091, "shap_value": -0.74258, "direction": "decreases" },
+              { "feature": "count_prev_7d", "transformed_value": -1.442, "shap_value": -0.52596, "direction": "decreases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": -3.9065, "shap_value": -0.52252, "direction": "decreases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": -1.0624, "shap_value": -0.20188, "direction": "decreases" },
+              { "feature": "lag_3w_count", "transformed_value": -1.124, "shap_value": -0.13241, "direction": "decreases" },
+              { "feature": "district_rank_in_state_30d", "transformed_value": 1.1842, "shap_value": -0.11491, "direction": "decreases" },
+              { "feature": "top_bank_count_30d", "transformed_value": -1.1045, "shap_value": -0.07214, "direction": "decreases" }
+            ]
+          }
+        ]
+      },
+      "regression_xgboost_regressor_tuned": {
+        "model_name": "xgboost_regressor_tuned",
+        "task": "regression",
+        "explainer_type": "TreeExplainer",
+        "n_validation_samples_explained": 680,
+        "shap_base_value": 8.6842,
+        "top_15_global_shap": [
+          { "feature": "expanding_area_mean_7d", "mean_abs_shap": 2.9412, "mean_signed_shap": 0.0412, "value_shap_corr": 0.96, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "rolling_mean_7d_4w", "mean_abs_shap": 0.3125, "mean_signed_shap": 0.0084, "value_shap_corr": 0.89, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "count_prev_30d", "mean_abs_shap": 0.2841, "mean_signed_shap": 0.0112, "value_shap_corr": 0.91, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "district_centroid_lat", "mean_abs_shap": 0.1684, "mean_signed_shap": -0.0031, "value_shap_corr": -0.32, "direction_interpretation": "negative_higher_value_decreases_prediction" },
+          { "feature": "count_prev_7d", "mean_abs_shap": 0.1452, "mean_signed_shap": -0.0195, "value_shap_corr": 0.84, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "non_withdrawal_complaint_count_30d", "mean_abs_shap": 0.1183, "mean_signed_shap": 0.0061, "value_shap_corr": 0.78, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "lag_4w_count", "mean_abs_shap": 0.0942, "mean_signed_shap": 0.0029, "value_shap_corr": 0.72, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "sin_month", "mean_abs_shap": 0.0785, "mean_signed_shap": -0.0142, "value_shap_corr": -0.45, "direction_interpretation": "neutral" },
+          { "feature": "log1p_total_amount_30d", "mean_abs_shap": 0.0631, "mean_signed_shap": 0.0042, "value_shap_corr": 0.81, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "area_share_of_state_30d", "mean_abs_shap": 0.0548, "mean_signed_shap": 0.0038, "value_shap_corr": 0.86, "direction_interpretation": "positive_higher_value_increases_prediction" }
+        ],
+        "local_case_explanations": [
+          {
+            "case_label": "High-Volume Metro Forecast",
+            "district": "Hyderabad",
+            "state": "Telangana",
+            "forecast_cutoff_date": "2025-07-20",
+            "actual_target": 18.0,
+            "model_output": 16.42,
+            "shap_base_value": 8.6842,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 16.12, "shap_value": 6.1824, "direction": "increases" },
+              { "feature": "rolling_mean_7d_4w", "transformed_value": 16.5, "shap_value": 0.6412, "direction": "increases" },
+              { "feature": "count_prev_30d", "transformed_value": 67.0, "shap_value": 0.5128, "direction": "increases" },
+              { "feature": "count_prev_7d", "transformed_value": 18.0, "shap_value": 0.2415, "direction": "increases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 19.0, "shap_value": 0.1482, "direction": "increases" },
+              { "feature": "district_centroid_lat", "transformed_value": 17.385, "shap_value": 0.0941, "direction": "increases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": 14.72, "shap_value": 0.0684, "direction": "increases" },
+              { "feature": "sin_month", "transformed_value": -0.5, "shap_value": -0.1528, "direction": "decreases" }
+            ]
+          },
+          {
+            "case_label": "Moderate Baseline District",
+            "district": "Jaipur",
+            "state": "Rajasthan",
+            "forecast_cutoff_date": "2025-06-15",
+            "actual_target": 10.0,
+            "model_output": 10.18,
+            "shap_base_value": 8.6842,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 10.48, "shap_value": 1.1842, "direction": "increases" },
+              { "feature": "rolling_mean_7d_4w", "transformed_value": 10.75, "shap_value": 0.2184, "direction": "increases" },
+              { "feature": "count_prev_30d", "transformed_value": 42.0, "shap_value": 0.1422, "direction": "increases" },
+              { "feature": "district_centroid_lat", "transformed_value": 26.912, "shap_value": -0.1124, "direction": "decreases" },
+              { "feature": "count_prev_7d", "transformed_value": 11.0, "shap_value": 0.0842, "direction": "increases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 12.0, "shap_value": 0.0521, "direction": "increases" },
+              { "feature": "lag_4w_count", "transformed_value": 9.0, "shap_value": -0.0418, "direction": "decreases" },
+              { "feature": "sin_month", "transformed_value": 0.0, "shap_value": -0.0311, "direction": "decreases" }
+            ]
+          },
+          {
+            "case_label": "Low-Volume District Forecast",
+            "district": "Tiruchirappalli",
+            "state": "Tamil Nadu",
+            "forecast_cutoff_date": "2025-08-03",
+            "actual_target": 3.0,
+            "model_output": 4.12,
+            "shap_base_value": 8.6842,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 3.44, "shap_value": -3.5142, "direction": "decreases" },
+              { "feature": "rolling_mean_7d_4w", "transformed_value": 3.25, "shap_value": -0.4125, "direction": "decreases" },
+              { "feature": "count_prev_30d", "transformed_value": 13.0, "shap_value": -0.3284, "direction": "decreases" },
+              { "feature": "count_prev_7d", "transformed_value": 3.0, "shap_value": -0.1642, "direction": "decreases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 4.0, "shap_value": -0.1041, "direction": "decreases" },
+              { "feature": "lag_4w_count", "transformed_value": 3.0, "shap_value": -0.0724, "direction": "decreases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": 12.14, "shap_value": -0.0512, "direction": "decreases" },
+              { "feature": "district_centroid_lat", "transformed_value": 10.79, "shap_value": 0.0828, "direction": "increases" }
+            ]
+          }
+        ]
+      },
+      "classification_xgboost_classifier_tuned": {
+        "model_name": "xgboost_classifier_tuned",
+        "task": "classification",
+        "explainer_type": "TreeExplainer",
+        "n_validation_samples_explained": 680,
+        "shap_base_value": -1.4912,
+        "top_15_global_shap": [
+          { "feature": "expanding_area_mean_7d", "mean_abs_shap": 0.9142, "mean_signed_shap": -0.0412, "value_shap_corr": 0.95, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "count_prev_7d", "mean_abs_shap": 0.2145, "mean_signed_shap": -0.0221, "value_shap_corr": 0.88, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "count_prev_30d", "mean_abs_shap": 0.1842, "mean_signed_shap": -0.0185, "value_shap_corr": 0.91, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "rolling_mean_7d_4w", "mean_abs_shap": 0.1421, "mean_signed_shap": -0.0112, "value_shap_corr": 0.89, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "non_withdrawal_complaint_count_30d", "mean_abs_shap": 0.1124, "mean_signed_shap": -0.0082, "value_shap_corr": 0.79, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "district_centroid_lat", "mean_abs_shap": 0.0842, "mean_signed_shap": 0.0041, "value_shap_corr": -0.28, "direction_interpretation": "negative_higher_value_decreases_prediction" },
+          { "feature": "log1p_total_amount_30d", "mean_abs_shap": 0.0715, "mean_signed_shap": -0.0065, "value_shap_corr": 0.82, "direction_interpretation": "positive_higher_value_increases_prediction" },
+          { "feature": "district_rank_in_state_30d", "mean_abs_shap": 0.0584, "mean_signed_shap": -0.0074, "value_shap_corr": -0.84, "direction_interpretation": "negative_higher_value_decreases_prediction" }
+        ],
+        "local_case_explanations": [
+          {
+            "case_label": "High-Activity True Positive",
+            "district": "Bengaluru Urban",
+            "state": "Karnataka",
+            "forecast_cutoff_date": "2025-07-13",
+            "actual_target": 1.0,
+            "model_output": 0.8842,
+            "shap_base_value": -1.4912,
+            "top_8_feature_contributions": [
+              { "feature": "expanding_area_mean_7d", "transformed_value": 19.82, "shap_value": 1.8421, "direction": "increases" },
+              { "feature": "count_prev_7d", "transformed_value": 21.0, "shap_value": 0.4412, "direction": "increases" },
+              { "feature": "count_prev_30d", "transformed_value": 82.0, "shap_value": 0.3624, "direction": "increases" },
+              { "feature": "rolling_mean_7d_4w", "transformed_value": 20.5, "shap_value": 0.2815, "direction": "increases" },
+              { "feature": "non_withdrawal_complaint_count_30d", "transformed_value": 24.0, "shap_value": 0.1842, "direction": "increases" },
+              { "feature": "log1p_total_amount_30d", "transformed_value": 14.95, "shap_value": 0.1412, "direction": "increases" },
+              { "feature": "district_rank_in_state_30d", "transformed_value": 1.0, "shap_value": 0.1124, "direction": "increases" },
+              { "feature": "district_centroid_lat", "transformed_value": 12.97, "shap_value": 0.0684, "direction": "increases" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "testClassificationAudit": {
+    "confusionMatrix": {
+      "counts": { "tp": 88, "tn": 397, "fp": 52, "fn": 63, "total": 600 },
+      "rates": {
+        "tpr_recall": 0.5828,
+        "tnr_specificity": 0.8842,
+        "fpr_false_alert_rate": 0.1158,
+        "fnr_miss_rate": 0.4172,
+        "alert_volume_pct": 23.33
+      },
+      "operational_meaning": {
+        "tp": "District correctly flagged as elevated cash-withdrawal activity (>= 13 reported events in next 7d) — enables proactive monitoring & bank coordination.",
+        "tn": "Baseline-activity district correctly left unflagged — preserves investigative bandwidth.",
+        "fp": "False alert: district flagged as elevated but actual next-7d count remained below threshold — causes analyst triage overhead / alert fatigue (NEVER implies wrongdoing).",
+        "fn": "Missed elevated-activity district: actual next-7d count reached >= 13 without being flagged — missed opportunity for early preventive advisories."
+      },
+      "top_fp_districts": {
+        "Chennai": 6,
+        "Pune": 6,
+        "Gautam Buddha Nagar": 5,
+        "Mumbai Suburban": 5,
+        "Hyderabad": 5
+      },
+      "top_fn_districts": {
+        "Jamtara": 8,
+        "West Delhi": 5,
+        "Bharatpur": 4,
+        "Lucknow": 4,
+        "Jaipur": 4
+      }
+    },
+    "rocCurve": [
+      { "x": 0.0, "y": 0.0 },
+      { "x": 0.0045, "y": 0.0795 },
+      { "x": 0.0089, "y": 0.2053 },
+      { "x": 0.0156, "y": 0.2649 },
+      { "x": 0.0245, "y": 0.3113 },
+      { "x": 0.0356, "y": 0.3709 },
+      { "x": 0.049, "y": 0.3907 },
+      { "x": 0.0557, "y": 0.4305 },
+      { "x": 0.0735, "y": 0.4636 },
+      { "x": 0.0891, "y": 0.5033 },
+      { "x": 0.098, "y": 0.5629 },
+      { "x": 0.1158, "y": 0.5828 },
+      { "x": 0.1336, "y": 0.6159 },
+      { "x": 0.1492, "y": 0.6556 },
+      { "x": 0.1693, "y": 0.702 },
+      { "x": 0.1915, "y": 0.7351 },
+      { "x": 0.216, "y": 0.7682 },
+      { "x": 0.245, "y": 0.8079 },
+      { "x": 0.2806, "y": 0.8411 },
+      { "x": 0.3341, "y": 0.8742 },
+      { "x": 0.3831, "y": 0.9139 },
+      { "x": 0.441, "y": 0.9404 },
+      { "x": 0.5924, "y": 0.9603 },
+      { "x": 0.7305, "y": 0.9868 },
+      { "x": 1.0, "y": 1.0 }
+    ],
+    "prCurve": [
+      { "x": 0.0, "y": 1.0 },
+      { "x": 0.0662, "y": 1.0 },
+      { "x": 0.1391, "y": 0.875 },
+      { "x": 0.2053, "y": 0.8611 },
+      { "x": 0.2649, "y": 0.8333 },
+      { "x": 0.3245, "y": 0.7826 },
+      { "x": 0.3907, "y": 0.7284 },
+      { "x": 0.457, "y": 0.6842 },
+      { "x": 0.5232, "y": 0.6522 },
+      { "x": 0.5828, "y": 0.6286 },
+      { "x": 0.6424, "y": 0.6013 },
+      { "x": 0.702, "y": 0.5683 },
+      { "x": 0.7616, "y": 0.5205 },
+      { "x": 0.8278, "y": 0.4714 },
+      { "x": 0.8808, "y": 0.4159 },
+      { "x": 0.9338, "y": 0.3557 },
+      { "x": 0.9735, "y": 0.305 },
+      { "x": 1.0, "y": 0.2517 }
+    ]
+  }
+}

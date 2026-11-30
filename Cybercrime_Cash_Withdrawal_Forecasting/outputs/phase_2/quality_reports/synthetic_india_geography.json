@@ -1,0 +1,117 @@
+{
+  "detected_geo_columns": {
+    "state": [
+      "state"
+    ],
+    "district": [
+      "district"
+    ],
+    "city": [
+      "city"
+    ],
+    "latitude": [
+      "geo_latitude"
+    ],
+    "longitude": [
+      "geo_longitude"
+    ],
+    "location_type_meta": [
+      "location_type"
+    ]
+  },
+  "field_statistics": {
+    "state": {
+      "category": "state",
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "unique_count": 10,
+      "top_10_values": {
+        "Maharashtra": 6363,
+        "Delhi": 5187,
+        "Telangana": 5064,
+        "Uttar Pradesh": 4953,
+        "Haryana": 4661,
+        "Karnataka": 4059,
+        "West Bengal": 3934,
+        "Rajasthan": 3789,
+        "Jharkhand": 3596,
+        "Tamil Nadu": 3441
+      }
+    },
+    "district": {
+      "category": "district",
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "unique_count": 80,
+      "top_10_values": {
+        "Bengaluru Urban": 2549,
+        "Mumbai Suburban": 2313,
+        "Hyderabad": 2079,
+        "Gautam Buddha Nagar": 1887,
+        "Pune": 1815,
+        "South Delhi": 1701,
+        "Gurugram": 1641,
+        "Chennai": 1599,
+        "Kolkata": 1522,
+        "West Delhi": 1413
+      }
+    },
+    "city": {
+      "category": "city",
+      "missing_count": 809,
+      "missing_pct": 1.796,
+      "unique_count": 37,
+      "top_10_values": {
+        "New Delhi": 5079,
+        "Bengaluru": 2543,
+        "Mumbai": 2331,
+        "Hyderabad": 2077,
+        "Noida": 1881,
+        "Pune": 1793,
+        "Gurugram": 1628,
+        "Chennai": 1592,
+        "Kolkata": 1516,
+        "Thane": 1362
+      }
+    },
+    "geo_latitude": {
+      "category": "latitude",
+      "missing_count": 543,
+      "missing_pct": 1.205,
+      "unique_count": 40,
+      "min": 9.9252,
+      "max": 29.3909
+    },
+    "geo_longitude": {
+      "category": "longitude",
+      "missing_count": 543,
+      "missing_pct": 1.205,
+      "unique_count": 39,
+      "min": 72.8697,
+      "max": 88.48
+    },
+    "location_type": {
+      "category": "location_type_meta",
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "unique_count": 3,
+      "top_10_values": {
+        "synthetic_reported_withdrawal_location": 30266,
+        "synthetic_complaint_location": 9003,
+        "synthetic_reported_transaction_location": 5778
+      }
+    }
+  },
+  "coordinate_validation": {
+    "coordinates_present": true,
+    "lat_column": "geo_latitude",
+    "lon_column": "geo_longitude",
+    "valid_pair_count": 44504,
+    "valid_pair_pct": 98.795,
+    "in_global_bounds_count": 44504,
+    "zero_zero_count": 0,
+    "in_india_bounds_count": 44504,
+    "in_india_bounds_pct": 98.795
+  },
+  "finest_granularity_candidate": "coordinates_present_verify_provenance_before_grid"
+}

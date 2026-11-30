@@ -1,0 +1,76 @@
+{
+  "project": "SIH 2026 - SIH26184: Cybercrime Cash-Withdrawal Location Forecasting",
+  "phase": "Phase 4 - Supervised Model Development",
+  "dataset_disclosure": "Documented Synthetic Indian Prototype Dataset (district-level granularity only).",
+  "model_name": "historical_baseline",
+  "algorithm": "HistoricalBaselineRegressor(expanding_mean)",
+  "task": "regression",
+  "target_variable": "future_7d_withdrawal_count",
+  "input_feature_count": 1,
+  "input_features": [
+    "expanding_area_mean_7d"
+  ],
+  "transformed_feature_count": 1,
+  "preprocessing_mode": "direct_single_feature_non_ml",
+  "training_period": {
+    "rows": 2600,
+    "unique_weeks": 65,
+    "start_date": "2024-02-04",
+    "end_date": "2025-04-27",
+    "max_target_end_date": "2025-05-04"
+  },
+  "validation_period": {
+    "rows": 680,
+    "unique_weeks": 17,
+    "start_date": "2025-05-11",
+    "end_date": "2025-08-31",
+    "max_target_end_date": "2025-09-07"
+  },
+  "locked_test_used": false,
+  "hyperparameters": {
+    "strategy": "expanding_mean",
+    "feature_col": "expanding_area_mean_7d"
+  },
+  "training_duration_sec": 0.0,
+  "train_metrics_preliminary": {
+    "mae": 3.3134,
+    "mse": 20.3374,
+    "rmse": 4.5097,
+    "r2": 0.4225,
+    "mean_poisson_deviance": 2.1807,
+    "top_10_activity_capture_rate": 0.4076,
+    "negative_prediction_count": 0,
+    "min_prediction": 1.0,
+    "max_prediction": 20.3636
+  },
+  "validation_metrics_preliminary": {
+    "mae": 3.0735,
+    "mse": 17.0828,
+    "rmse": 4.1331,
+    "r2": 0.4629,
+    "mean_poisson_deviance": 1.8219,
+    "top_10_activity_capture_rate": 0.4117,
+    "negative_prediction_count": 0,
+    "min_prediction": 3.0854,
+    "max_prediction": 19.0676
+  },
+  "random_seed": 42,
+  "library_versions": {
+    "python": "3.11.2",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0",
+    "xgboost": "3.2.0"
+  },
+  "training_timestamp_utc": "2026-11-29T06:00:55.697965+00:00",
+  "dataset_fingerprints": {
+    "regression_train_sha256": "4225c903badca77e7bd83f7d57500c004d6d7dc8269872be6a5ef711890e6485",
+    "regression_val_sha256": "a56d9851ba93aa5ec7a67cebb7fde3b9f21460e4d5eea6216632ca5f8de8dc48",
+    "feature_metadata_sha256": "8134af7ea1183033b547ead7e88212668b1214f739ad56179fba0f058f40c512",
+    "target_metadata_sha256": "8352631e6880f63fe53a6c3562d68a1bfcff9dd59777bcc9729e0d8d0f6f11ae"
+  },
+  "model_artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/regression/historical_baseline.joblib",
+  "warnings_logged": [],
+  "extra_notes": {}
+}

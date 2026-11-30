@@ -1,0 +1,96 @@
+{
+  "forecast_horizon_days": 7,
+  "geographic_unit": "district",
+  "event_inclusion_criteria": "Deduplicated cleaned events with is_withdrawal_related == True",
+  "classification_target": {
+    "name": "high_activity",
+    "definition": "1 if future_7d_withdrawal_count >= 13 else 0",
+    "threshold_tau_train": 13,
+    "threshold_quantile_used": 0.8,
+    "threshold_fit_partition": "train_only",
+    "alternative_q85_train_threshold_ref": 15
+  },
+  "regression_target": {
+    "name": "future_7d_withdrawal_count",
+    "definition": "Exact count of withdrawal-related reported events in district during (reference_date, reference_date + 7d]",
+    "domain": "non-negative integer (>= 0)"
+  },
+  "embargo_policy": {
+    "embargo_days": 7,
+    "embargo_1_dates": [
+      "2025-05-04"
+    ],
+    "embargo_2_dates": [
+      "2025-09-07"
+    ],
+    "embargo_rows_excluded": 80
+  },
+  "splits": {
+    "train": {
+      "rows": 2600,
+      "unique_reference_dates": 65,
+      "date_start": "2024-02-04",
+      "date_end": "2025-04-27",
+      "target_window_end_max": "2025-05-04",
+      "high_activity_counts": {
+        "0": 2041,
+        "1": 559
+      },
+      "high_activity_positive_pct": 21.5,
+      "regression_target_stats": {
+        "min": 0,
+        "median": 7.0,
+        "mean": 8.5423,
+        "variance": 35.2279,
+        "overdispersion_var_over_mean": 4.1239,
+        "max": 47,
+        "zero_count_rows": 36,
+        "zero_count_pct": 1.385
+      }
+    },
+    "val": {
+      "rows": 680,
+      "unique_reference_dates": 17,
+      "date_start": "2025-05-11",
+      "date_end": "2025-08-31",
+      "target_window_end_max": "2025-09-07",
+      "high_activity_counts": {
+        "0": 567,
+        "1": 113
+      },
+      "high_activity_positive_pct": 16.618,
+      "regression_target_stats": {
+        "min": 0,
+        "median": 7.0,
+        "mean": 8.275,
+        "variance": 31.8521,
+        "overdispersion_var_over_mean": 3.8492,
+        "max": 42,
+        "zero_count_rows": 11,
+        "zero_count_pct": 1.618
+      }
+    },
+    "test": {
+      "rows": 600,
+      "unique_reference_dates": 15,
+      "date_start": "2025-09-14",
+      "date_end": "2025-12-21",
+      "target_window_end_max": "2025-12-28",
+      "high_activity_counts": {
+        "0": 449,
+        "1": 151
+      },
+      "high_activity_positive_pct": 25.167,
+      "regression_target_stats": {
+        "min": 0,
+        "median": 8.0,
+        "mean": 9.49,
+        "variance": 45.7695,
+        "overdispersion_var_over_mean": 4.8229,
+        "max": 45,
+        "zero_count_rows": 6,
+        "zero_count_pct": 1.0
+      }
+    }
+  }
+}

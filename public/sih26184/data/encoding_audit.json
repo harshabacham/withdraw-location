@@ -1,0 +1,88 @@
+{
+  "fit_partition": "train_only",
+  "onehot_columns": [
+    "state",
+    "peak_tod_mode_30d",
+    "dominant_bank_category_30d",
+    "dominant_channel_30d"
+  ],
+  "onehot_output_features": [
+    "state_Delhi",
+    "state_Haryana",
+    "state_Jharkhand",
+    "state_Karnataka",
+    "state_Maharashtra",
+    "state_Rajasthan",
+    "state_Tamil Nadu",
+    "state_Telangana",
+    "state_Uttar Pradesh",
+    "state_West Bengal",
+    "peak_tod_mode_30d_Afternoon",
+    "peak_tod_mode_30d_Evening",
+    "peak_tod_mode_30d_Morning",
+    "peak_tod_mode_30d_Night",
+    "dominant_bank_category_30d_Payment Bank",
+    "dominant_bank_category_30d_Private Sector",
+    "dominant_bank_category_30d_Public Sector",
+    "dominant_channel_30d_ATM",
+    "dominant_channel_30d_AePS/BC",
+    "dominant_channel_30d_Branch Counter",
+    "dominant_channel_30d_Mule Cash-Out"
+  ],
+  "onehot_shapes": {
+    "train": [
+      2600,
+      21
+    ],
+    "val": [
+      680,
+      21
+    ],
+    "test": [
+      600,
+      21
+    ]
+  },
+  "frequency_columns": [
+    "district"
+  ],
+  "frequency_output_features": [
+    "district_freq_enc"
+  ],
+  "frequency_shapes": {
+    "train": [
+      2600,
+      1
+    ],
+    "val": [
+      680,
+      1
+    ],
+    "test": [
+      600,
+      1
+    ]
+  },
+  "unseen_category_check": {
+    "state": {
+      "val_unseen": [],
+      "test_unseen": []
+    },
+    "peak_tod_mode_30d": {
+      "val_unseen": [],
+      "test_unseen": []
+    },
+    "dominant_bank_category_30d": {
+      "val_unseen": [],
+      "test_unseen": []
+    },
+    "dominant_channel_30d": {
+      "val_unseen": [],
+      "test_unseen": []
+    },
+    "district": {
+      "val_unseen": [],
+      "test_unseen": []
+    }
+  }
+}

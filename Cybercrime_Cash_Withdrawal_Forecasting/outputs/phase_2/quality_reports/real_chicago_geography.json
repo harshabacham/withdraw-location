@@ -1,0 +1,82 @@
+{
+  "detected_geo_columns": {
+    "district": [
+      "district"
+    ],
+    "city": [
+      "community_area"
+    ],
+    "latitude": [
+      "latitude"
+    ],
+    "longitude": [
+      "longitude"
+    ]
+  },
+  "field_statistics": {
+    "district": {
+      "category": "district",
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "unique_count": 24,
+      "top_10_values": {
+        "1": 2853,
+        "18": 2852,
+        "19": 2741,
+        "8": 2472,
+        "16": 2288,
+        "12": 2062,
+        "25": 1891,
+        "2": 1489,
+        "24": 1475,
+        "4": 1302
+      }
+    },
+    "community_area": {
+      "category": "city",
+      "missing_count": 6,
+      "missing_pct": 0.018,
+      "unique_count": 78,
+      "top_10_values": {
+        "8.0": 2472,
+        "32.0": 2030,
+        "28.0": 1498,
+        "6.0": 1444,
+        "25.0": 1241,
+        "24.0": 1011,
+        "2.0": 778,
+        "43.0": 768,
+        "3.0": 760,
+        "19.0": 738
+      }
+    },
+    "latitude": {
+      "category": "latitude",
+      "missing_count": 1416,
+      "missing_pct": 4.143,
+      "unique_count": 22830,
+      "min": 41.644589713,
+      "max": 42.022536591
+    },
+    "longitude": {
+      "category": "longitude",
+      "missing_count": 1416,
+      "missing_pct": 4.143,
+      "unique_count": 22831,
+      "min": -87.922967887,
+      "max": -87.524530634
+    }
+  },
+  "coordinate_validation": {
+    "coordinates_present": true,
+    "lat_column": "latitude",
+    "lon_column": "longitude",
+    "valid_pair_count": 32766,
+    "valid_pair_pct": 95.857,
+    "in_global_bounds_count": 32766,
+    "zero_zero_count": 0,
+    "in_india_bounds_count": 0,
+    "in_india_bounds_pct": 0.0
+  },
+  "finest_granularity_candidate": "coordinates_present_verify_provenance_before_grid"
+}

@@ -1,0 +1,1221 @@
+{
+  "task": "classification",
+  "target_column": "high_activity",
+  "threshold_tau_train": 13.0,
+  "train_period": {
+    "rows": 2600,
+    "unique_weeks": 65,
+    "start_date": "2024-02-04",
+    "end_date": "2025-04-27",
+    "max_target_end_date": "2025-05-04"
+  },
+  "val_period": {
+    "rows": 680,
+    "unique_weeks": 17,
+    "start_date": "2025-05-11",
+    "end_date": "2025-08-31",
+    "max_target_end_date": "2025-09-07"
+  },
+  "leakage_audit": {
+    "task": "classification",
+    "test_set_accessed": false,
+    "random_shuffling_used": false,
+    "cross_target_present": false,
+    "prohibited_features_present": [],
+    "train_missing_cells": 0,
+    "val_missing_cells": 0,
+    "embargo_gap_days": 7,
+    "chronological_separation_verified": true
+  },
+  "class_imbalance_analysis": {
+    "train_class_0": 2041,
+    "train_class_1": 559,
+    "train_positive_pct": 21.5,
+    "val_class_0": 567,
+    "val_class_1": 113,
+    "val_positive_pct": 16.618,
+    "smote_used": false,
+    "imbalance_policy": "Moderate imbalance (~21.5% positive in Train). Evaluated native class weighting (class_weight='balanced' / 'balanced_subsample' / scale_pos_weight) rather than SMOTE because synthetic interpolation across correlated spatiotemporal panel rows distorts temporal lag consistency and geographic distributions."
+  },
+  "models": {
+    "baseline_majority_dummy": {
+      "status": "trained",
+      "hyperparameters": {
+        "strategy": "majority_dummy",
+        "threshold_tau": 13.0,
+        "feature_col": null
+      },
+      "training_duration_sec": 0.0,
+      "train_metrics": {
+        "accuracy": 0.785,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "roc_auc": 0.5,
+        "pr_auc": 0.215,
+        "brier_score": 0.1688,
+        "precision_at_10": 0.1708,
+        "recall_at_10": 0.2041,
+        "confusion_matrix": {
+          "tn": 2041,
+          "fp": 0,
+          "fn": 559,
+          "tp": 0
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.8338,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "roc_auc": 0.5,
+        "pr_auc": 0.1662,
+        "brier_score": 0.1409,
+        "precision_at_10": 0.1412,
+        "recall_at_10": 0.2095,
+        "confusion_matrix": {
+          "tn": 567,
+          "fp": 0,
+          "fn": 113,
+          "tp": 0
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_baseline_majority_dummy.csv",
+      "artifact_info": null
+    },
+    "baseline_prev_7d_threshold": {
+      "status": "trained",
+      "hyperparameters": {
+        "strategy": "prev_7d",
+        "threshold_tau": 13.0,
+        "feature_col": "count_prev_7d"
+      },
+      "training_duration_sec": 0.0003,
+      "train_metrics": {
+        "accuracy": 0.8058,
+        "precision": 0.5493,
+        "recall": 0.5385,
+        "f1_score": 0.5438,
+        "roc_auc": 0.8112,
+        "pr_auc": 0.5554,
+        "brier_score": 0.1375,
+        "precision_at_10": 0.5046,
+        "recall_at_10": 0.6004,
+        "confusion_matrix": {
+          "tn": 1794,
+          "fp": 247,
+          "fn": 258,
+          "tp": 301
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.8132,
+        "precision": 0.4386,
+        "recall": 0.4425,
+        "f1_score": 0.4405,
+        "roc_auc": 0.7727,
+        "pr_auc": 0.4192,
+        "brier_score": 0.1373,
+        "precision_at_10": 0.3529,
+        "recall_at_10": 0.5356,
+        "confusion_matrix": {
+          "tn": 503,
+          "fp": 64,
+          "fn": 63,
+          "tp": 50
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_baseline_prev_7d_threshold.csv",
+      "artifact_info": null
+    },
+    "baseline_ma4w_ranker": {
+      "status": "trained",
+      "hyperparameters": {
+        "strategy": "ma4w",
+        "threshold_tau": 13.0,
+        "feature_col": "rolling_mean_7d_4w"
+      },
+      "training_duration_sec": 0.0001,
+      "train_metrics": {
+        "accuracy": 0.8285,
+        "precision": 0.6311,
+        "recall": 0.4866,
+        "f1_score": 0.5495,
+        "roc_auc": 0.8322,
+        "pr_auc": 0.5837,
+        "brier_score": 0.1287,
+        "precision_at_10": 0.5292,
+        "recall_at_10": 0.6272,
+        "confusion_matrix": {
+          "tn": 1882,
+          "fp": 159,
+          "fn": 287,
+          "tp": 272
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.825,
+        "precision": 0.4706,
+        "recall": 0.4248,
+        "f1_score": 0.4465,
+        "roc_auc": 0.8176,
+        "pr_auc": 0.4645,
+        "brier_score": 0.1258,
+        "precision_at_10": 0.3941,
+        "recall_at_10": 0.5936,
+        "confusion_matrix": {
+          "tn": 513,
+          "fp": 54,
+          "fn": 65,
+          "tp": 48
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_baseline_ma4w_ranker.csv",
+      "artifact_info": null
+    },
+    "logistic_regression": {
+      "status": "trained",
+      "audit": {
+        "model_name": "logistic_regression",
+        "algorithm": "LogisticRegression",
+        "preprocessing_mode": "compact_linear_standard_scaled",
+        "numeric_features_used": [
+          "ref_year",
+          "ref_month",
+          "ref_week_of_year",
+          "sin_month",
+          "cos_month",
+          "is_month_boundary",
+          "count_prev_7d",
+          "lag_2w_count",
+          "lag_3w_count",
+          "lag_4w_count",
+          "rolling_mean_7d_4w",
+          "rolling_std_7d_4w",
+          "wow_count_change",
+          "trend_ratio_7d_vs_30d",
+          "days_since_last_event",
+          "weekend_event_share_30d",
+          "sin_mean_hour_30d",
+          "cos_mean_hour_30d",
+          "share_morning_30d",
+          "share_afternoon_30d",
+          "share_evening_30d",
+          "share_night_30d",
+          "median_reporting_lag_hrs_30d",
+          "log1p_median_amount_30d",
+          "log1p_max_amount_30d",
+          "log1p_total_amount_30d",
+          "share_amt_lt_10k_30d",
+          "share_amt_10k_50k_30d",
+          "share_amt_50k_2l_30d",
+          "share_amt_gt_2l_30d",
+          "unique_banks_30d",
+          "top_bank_count_30d",
+          "bank_concentration_hhi_30d",
+          "share_public_bank_30d",
+          "share_private_bank_30d",
+          "share_payment_bank_30d",
+          "bank_missing_rate_30d",
+          "share_atm_channel_30d",
+          "share_aeps_channel_30d",
+          "share_mule_channel_30d",
+          "non_withdrawal_complaint_count_30d",
+          "district_centroid_lat",
+          "district_centroid_lon",
+          "expanding_area_mean_7d",
+          "area_nonzero_rate_12w",
+          "area_ratio_vs_expanding_mean",
+          "state_total_prev_7d",
+          "area_share_of_state_30d",
+          "district_rank_in_state_30d"
+        ],
+        "hyperparameters": {
+          "C": 0.5,
+          "max_iter": 1000,
+          "solver": "lbfgs",
+          "class_weight": "balanced",
+          "random_state": 42
+        },
+        "training_duration_sec": 0.10314812199976586,
+        "class_weight_comparison": [
+          {
+            "class_weight": "None",
+            "C": 0.5,
+            "duration_sec": 0.1001,
+            "val_precision": 0.443,
+            "val_recall": 0.5841,
+            "val_f1": 0.5038,
+            "val_roc_auc": 0.8516,
+            "val_pr_auc": 0.5562
+          },
+          {
+            "class_weight": "balanced",
+            "C": 0.5,
+            "duration_sec": 0.1031,
+            "val_precision": 0.3259,
+            "val_recall": 0.9027,
+            "val_f1": 0.4789,
+            "val_roc_auc": 0.8539,
+            "val_pr_auc": 0.5622
+          }
+        ],
+        "warnings_logged": []
+      },
+      "train_metrics": {
+        "accuracy": 0.7746,
+        "precision": 0.4852,
+        "recall": 0.7943,
+        "f1_score": 0.6024,
+        "roc_auc": 0.8712,
+        "pr_auc": 0.6668,
+        "brier_score": 0.1485,
+        "precision_at_10": 0.5677,
+        "recall_at_10": 0.6813,
+        "confusion_matrix": {
+          "tn": 1570,
+          "fp": 471,
+          "fn": 115,
+          "tp": 444
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.6735,
+        "precision": 0.3259,
+        "recall": 0.9027,
+        "f1_score": 0.4789,
+        "roc_auc": 0.8539,
+        "pr_auc": 0.5622,
+        "brier_score": 0.2151,
+        "precision_at_10": 0.4353,
+        "recall_at_10": 0.6737,
+        "confusion_matrix": {
+          "tn": 356,
+          "fp": 211,
+          "fn": 11,
+          "tp": 102
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_logistic_regression.csv",
+      "metadata_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/model_metadata/classification_logistic_regression_metadata.json",
+      "artifact_info": {
+        "artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/classification/logistic_regression.joblib",
+        "file_size_bytes": 5264,
+        "sha256": "4a8cb594e922c96f0b83de8d41b95bf6151bde2af50f5bd3387abc5c9368ee19",
+        "reload_verified": true,
+        "max_abs_diff_on_reload": 0.0
+      },
+      "feature_importance": {
+        "native_importance_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/feature_importance_native_logistic_regression.csv",
+        "top_10_native": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "coefficient": 1.0046167623325115,
+            "importance": 1.0046167623325115,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "state_Rajasthan",
+            "coefficient": -0.635252240211965,
+            "importance": 0.635252240211965,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "ref_week_of_year",
+            "coefficient": 0.5321994269704238,
+            "importance": 0.5321994269704238,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "state_Telangana",
+            "coefficient": 0.4987094171980003,
+            "importance": 0.4987094171980003,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "state_Karnataka",
+            "coefficient": -0.4301073863554711,
+            "importance": 0.4301073863554711,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "area_share_of_state_30d",
+            "coefficient": 0.3336164657971077,
+            "importance": 0.3336164657971077,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "area_nonzero_rate_12w",
+            "coefficient": 0.3275096707504393,
+            "importance": 0.3275096707504393,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "dominant_channel_30d_AePS/BC",
+            "coefficient": -0.31141605897165625,
+            "importance": 0.31141605897165625,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "state_Maharashtra",
+            "coefficient": 0.2956208925939047,
+            "importance": 0.2956208925939047,
+            "importance_type": "abs_standardized_log_odds_coef"
+          },
+          {
+            "feature": "bank_concentration_hhi_30d",
+            "coefficient": 0.2603527554684377,
+            "importance": 0.2603527554684377,
+            "importance_type": "abs_standardized_log_odds_coef"
+          }
+        ],
+        "permutation_importance_val_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/permutation_importance_val_logistic_regression.csv",
+        "top_10_permutation_val": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "perm_importance_mean_pr_auc": 0.2696583227143909,
+            "perm_importance_std": 0.024398263866549606
+          },
+          {
+            "feature": "area_share_of_state_30d",
+            "perm_importance_mean_pr_auc": 0.041084952786685815,
+            "perm_importance_std": 0.015151476914966927
+          },
+          {
+            "feature": "bank_concentration_hhi_30d",
+            "perm_importance_mean_pr_auc": 0.026327860050676433,
+            "perm_importance_std": 0.02134164730156192
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "perm_importance_mean_pr_auc": 0.024318518510175767,
+            "perm_importance_std": 0.010225636332328654
+          },
+          {
+            "feature": "state",
+            "perm_importance_mean_pr_auc": 0.02229062221155643,
+            "perm_importance_std": 0.008208483094032774
+          },
+          {
+            "feature": "district_centroid_lon",
+            "perm_importance_mean_pr_auc": 0.017107467023069235,
+            "perm_importance_std": 0.00850078551642628
+          },
+          {
+            "feature": "log1p_total_amount_30d",
+            "perm_importance_mean_pr_auc": 0.012486956656421489,
+            "perm_importance_std": 0.009981902791474092
+          },
+          {
+            "feature": "share_afternoon_30d",
+            "perm_importance_mean_pr_auc": 0.0106889244573099,
+            "perm_importance_std": 0.0040642596185609964
+          },
+          {
+            "feature": "district_rank_in_state_30d",
+            "perm_importance_mean_pr_auc": 0.009568646436195195,
+            "perm_importance_std": 0.010829117876202473
+          },
+          {
+            "feature": "weekend_event_share_30d",
+            "perm_importance_mean_pr_auc": 0.009251633374929135,
+            "perm_importance_std": 0.004269930589206613
+          }
+        ]
+      }
+    },
+    "decision_tree_classifier": {
+      "status": "trained",
+      "audit": {
+        "model_name": "decision_tree_classifier",
+        "algorithm": "DecisionTreeClassifier",
+        "preprocessing_mode": "full_tree_unscaled",
+        "numeric_features_used": [
+          "ref_year",
+          "ref_month",
+          "ref_week_of_year",
+          "sin_month",
+          "cos_month",
+          "is_month_boundary",
+          "count_prev_7d",
+          "count_prev_14d",
+          "count_prev_30d",
+          "lag_2w_count",
+          "lag_3w_count",
+          "lag_4w_count",
+          "rolling_mean_7d_4w",
+          "rolling_std_7d_4w",
+          "wow_count_change",
+          "trend_ratio_7d_vs_30d",
+          "days_since_last_event",
+          "weekend_event_share_30d",
+          "sin_mean_hour_30d",
+          "cos_mean_hour_30d",
+          "share_morning_30d",
+          "share_afternoon_30d",
+          "share_evening_30d",
+          "share_night_30d",
+          "median_reporting_lag_hrs_30d",
+          "log1p_median_amount_30d",
+          "log1p_mean_amount_30d",
+          "log1p_max_amount_30d",
+          "log1p_total_amount_30d",
+          "share_amt_lt_10k_30d",
+          "share_amt_10k_50k_30d",
+          "share_amt_50k_2l_30d",
+          "share_amt_gt_2l_30d",
+          "unique_banks_30d",
+          "top_bank_count_30d",
+          "bank_concentration_hhi_30d",
+          "share_public_bank_30d",
+          "share_private_bank_30d",
+          "share_payment_bank_30d",
+          "bank_missing_rate_30d",
+          "share_atm_channel_30d",
+          "share_aeps_channel_30d",
+          "share_mule_channel_30d",
+          "non_withdrawal_complaint_count_30d",
+          "district_centroid_lat",
+          "district_centroid_lon",
+          "expanding_area_mean_7d",
+          "area_nonzero_rate_12w",
+          "area_ratio_vs_expanding_mean",
+          "state_total_prev_7d",
+          "state_total_prev_30d",
+          "area_share_of_state_30d",
+          "district_rank_in_state_30d"
+        ],
+        "hyperparameters": {
+          "max_depth": 5,
+          "min_samples_split": 20,
+          "min_samples_leaf": 10,
+          "class_weight": "balanced",
+          "random_state": 42
+        },
+        "training_duration_sec": 0.0671475230001306,
+        "depth_and_weight_exploration": [
+          {
+            "max_depth": 3,
+            "class_weight": "None",
+            "train_pr_auc": 0.5765,
+            "val_pr_auc": 0.4137,
+            "val_f1": 0.4369
+          },
+          {
+            "max_depth": 3,
+            "class_weight": "balanced",
+            "train_pr_auc": 0.5848,
+            "val_pr_auc": 0.427,
+            "val_f1": 0.463
+          },
+          {
+            "max_depth": 4,
+            "class_weight": "None",
+            "train_pr_auc": 0.6315,
+            "val_pr_auc": 0.4516,
+            "val_f1": 0.4251
+          },
+          {
+            "max_depth": 4,
+            "class_weight": "balanced",
+            "train_pr_auc": 0.6123,
+            "val_pr_auc": 0.4178,
+            "val_f1": 0.4697
+          },
+          {
+            "max_depth": 5,
+            "class_weight": "None",
+            "train_pr_auc": 0.6801,
+            "val_pr_auc": 0.4182,
+            "val_f1": 0.4505
+          },
+          {
+            "max_depth": 5,
+            "class_weight": "balanced",
+            "train_pr_auc": 0.6723,
+            "val_pr_auc": 0.415,
+            "val_f1": 0.4629
+          },
+          {
+            "max_depth": 6,
+            "class_weight": "None",
+            "train_pr_auc": 0.745,
+            "val_pr_auc": 0.397,
+            "val_f1": 0.3824
+          },
+          {
+            "max_depth": 6,
+            "class_weight": "balanced",
+            "train_pr_auc": 0.7231,
+            "val_pr_auc": 0.3638,
+            "val_f1": 0.4385
+          },
+          {
+            "max_depth": 8,
+            "class_weight": "None",
+            "train_pr_auc": 0.8295,
+            "val_pr_auc": 0.3779,
+            "val_f1": 0.359
+          },
+          {
+            "max_depth": 8,
+            "class_weight": "balanced",
+            "train_pr_auc": 0.8115,
+            "val_pr_auc": 0.3155,
+            "val_f1": 0.4239
+          }
+        ],
+        "warnings_logged": []
+      },
+      "train_metrics": {
+        "accuracy": 0.8065,
+        "precision": 0.5337,
+        "recall": 0.7943,
+        "f1_score": 0.6384,
+        "roc_auc": 0.8904,
+        "pr_auc": 0.6723,
+        "brier_score": 0.1381,
+        "precision_at_10": 0.5954,
+        "recall_at_10": 0.711,
+        "confusion_matrix": {
+          "tn": 1653,
+          "fp": 388,
+          "fn": 115,
+          "tp": 444
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.7235,
+        "precision": 0.3418,
+        "recall": 0.7168,
+        "f1_score": 0.4629,
+        "roc_auc": 0.7926,
+        "pr_auc": 0.415,
+        "brier_score": 0.1933,
+        "precision_at_10": 0.3882,
+        "recall_at_10": 0.6046,
+        "confusion_matrix": {
+          "tn": 411,
+          "fp": 156,
+          "fn": 32,
+          "tp": 81
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_decision_tree_classifier.csv",
+      "metadata_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/model_metadata/classification_decision_tree_classifier_metadata.json",
+      "artifact_info": {
+        "artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/classification/decision_tree_classifier.joblib",
+        "file_size_bytes": 5817,
+        "sha256": "41433f38f548efaf0a0dcb2c6bfbb25a6f86446bf48e40ad040ef34dfbfbe995",
+        "reload_verified": true,
+        "max_abs_diff_on_reload": 0.0
+      },
+      "feature_importance": {
+        "native_importance_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/feature_importance_native_decision_tree_classifier.csv",
+        "top_10_native": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "importance": 0.7629814833122058,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "area_ratio_vs_expanding_mean",
+            "importance": 0.04595422009782062,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_7d",
+            "importance": 0.041397079336642315,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "share_amt_lt_10k_30d",
+            "importance": 0.024677662129191515,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_30d",
+            "importance": 0.015491327353241328,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "share_amt_10k_50k_30d",
+            "importance": 0.015434135829063814,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "rolling_std_7d_4w",
+            "importance": 0.012866137096048487,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "share_evening_30d",
+            "importance": 0.011875638105330152,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "state_total_prev_7d",
+            "importance": 0.01048332990066127,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "share_public_bank_30d",
+            "importance": 0.00915014342043728,
+            "importance_type": "tree_impurity_or_gain"
+          }
+        ],
+        "permutation_importance_val_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/permutation_importance_val_decision_tree_classifier.csv",
+        "top_10_permutation_val": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "perm_importance_mean_pr_auc": 0.20023818578159952,
+            "perm_importance_std": 0.017440830156427726
+          },
+          {
+            "feature": "count_prev_30d",
+            "perm_importance_mean_pr_auc": 0.12976435329920347,
+            "perm_importance_std": 0.008504579959465042
+          },
+          {
+            "feature": "log1p_total_amount_30d",
+            "perm_importance_mean_pr_auc": 0.07185939241357746,
+            "perm_importance_std": 0.015399941544559653
+          },
+          {
+            "feature": "lag_3w_count",
+            "perm_importance_mean_pr_auc": 0.026310395634637884,
+            "perm_importance_std": 0.003749722870281885
+          },
+          {
+            "feature": "lag_4w_count",
+            "perm_importance_mean_pr_auc": 0.015536000385418785,
+            "perm_importance_std": 0.009958214779875189
+          },
+          {
+            "feature": "count_prev_7d",
+            "perm_importance_mean_pr_auc": 0.0038905423875553735,
+            "perm_importance_std": 0.002016637991743991
+          },
+          {
+            "feature": "count_prev_14d",
+            "perm_importance_mean_pr_auc": 0.003197457734435627,
+            "perm_importance_std": 0.003007698671459262
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "perm_importance_mean_pr_auc": 0.001780614246187895,
+            "perm_importance_std": 0.0006309031360290261
+          },
+          {
+            "feature": "share_evening_30d",
+            "perm_importance_mean_pr_auc": 0.001753287647748164,
+            "perm_importance_std": 0.0031573527142158193
+          },
+          {
+            "feature": "share_amt_lt_10k_30d",
+            "perm_importance_mean_pr_auc": 0.0009883283459190262,
+            "perm_importance_std": 0.0012967154602130644
+          }
+        ]
+      }
+    },
+    "random_forest_classifier": {
+      "status": "trained",
+      "audit": {
+        "model_name": "random_forest_classifier",
+        "algorithm": "RandomForestClassifier",
+        "preprocessing_mode": "full_tree_unscaled",
+        "numeric_features_used": [
+          "ref_year",
+          "ref_month",
+          "ref_week_of_year",
+          "sin_month",
+          "cos_month",
+          "is_month_boundary",
+          "count_prev_7d",
+          "count_prev_14d",
+          "count_prev_30d",
+          "lag_2w_count",
+          "lag_3w_count",
+          "lag_4w_count",
+          "rolling_mean_7d_4w",
+          "rolling_std_7d_4w",
+          "wow_count_change",
+          "trend_ratio_7d_vs_30d",
+          "days_since_last_event",
+          "weekend_event_share_30d",
+          "sin_mean_hour_30d",
+          "cos_mean_hour_30d",
+          "share_morning_30d",
+          "share_afternoon_30d",
+          "share_evening_30d",
+          "share_night_30d",
+          "median_reporting_lag_hrs_30d",
+          "log1p_median_amount_30d",
+          "log1p_mean_amount_30d",
+          "log1p_max_amount_30d",
+          "log1p_total_amount_30d",
+          "share_amt_lt_10k_30d",
+          "share_amt_10k_50k_30d",
+          "share_amt_50k_2l_30d",
+          "share_amt_gt_2l_30d",
+          "unique_banks_30d",
+          "top_bank_count_30d",
+          "bank_concentration_hhi_30d",
+          "share_public_bank_30d",
+          "share_private_bank_30d",
+          "share_payment_bank_30d",
+          "bank_missing_rate_30d",
+          "share_atm_channel_30d",
+          "share_aeps_channel_30d",
+          "share_mule_channel_30d",
+          "non_withdrawal_complaint_count_30d",
+          "district_centroid_lat",
+          "district_centroid_lon",
+          "expanding_area_mean_7d",
+          "area_nonzero_rate_12w",
+          "area_ratio_vs_expanding_mean",
+          "state_total_prev_7d",
+          "state_total_prev_30d",
+          "area_share_of_state_30d",
+          "district_rank_in_state_30d"
+        ],
+        "hyperparameters": {
+          "n_estimators": 300,
+          "max_depth": 8,
+          "min_samples_split": 15,
+          "min_samples_leaf": 6,
+          "max_features": "sqrt",
+          "class_weight": "balanced_subsample",
+          "random_state": 42
+        },
+        "training_duration_sec": 1.6521107270000357,
+        "class_weight_comparison": [
+          {
+            "class_weight": "None",
+            "duration_sec": 1.4821,
+            "val_precision": 0.6,
+            "val_recall": 0.3717,
+            "val_f1": 0.459,
+            "val_roc_auc": 0.8343,
+            "val_pr_auc": 0.5282
+          },
+          {
+            "class_weight": "balanced_subsample",
+            "duration_sec": 1.6521,
+            "val_precision": 0.3895,
+            "val_recall": 0.6549,
+            "val_f1": 0.4884,
+            "val_roc_auc": 0.8338,
+            "val_pr_auc": 0.5254
+          }
+        ],
+        "warnings_logged": []
+      },
+      "train_metrics": {
+        "accuracy": 0.8881,
+        "precision": 0.6914,
+        "recall": 0.8658,
+        "f1_score": 0.7689,
+        "roc_auc": 0.9547,
+        "pr_auc": 0.8484,
+        "brier_score": 0.0938,
+        "precision_at_10": 0.6892,
+        "recall_at_10": 0.8333,
+        "confusion_matrix": {
+          "tn": 1825,
+          "fp": 216,
+          "fn": 75,
+          "tp": 484
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.7721,
+        "precision": 0.3895,
+        "recall": 0.6549,
+        "f1_score": 0.4884,
+        "roc_auc": 0.8338,
+        "pr_auc": 0.5254,
+        "brier_score": 0.1439,
+        "precision_at_10": 0.4059,
+        "recall_at_10": 0.6194,
+        "confusion_matrix": {
+          "tn": 451,
+          "fp": 116,
+          "fn": 39,
+          "tp": 74
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_random_forest_classifier.csv",
+      "metadata_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/model_metadata/classification_random_forest_classifier_metadata.json",
+      "artifact_info": {
+        "artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/classification/random_forest_classifier.joblib",
+        "file_size_bytes": 1520318,
+        "sha256": "e641a0c7f3999f1b3141e814cc8b402f36eda7cfe6997e2f32296e76e69a6666",
+        "reload_verified": true,
+        "max_abs_diff_on_reload": 0.0
+      },
+      "feature_importance": {
+        "native_importance_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/feature_importance_native_random_forest_classifier.csv",
+        "top_10_native": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "importance": 0.10996709835336746,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_30d",
+            "importance": 0.08239190008033113,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "rolling_mean_7d_4w",
+            "importance": 0.06104093005809545,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_7d",
+            "importance": 0.05979906821392148,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "area_share_of_state_30d",
+            "importance": 0.0591823444743573,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_14d",
+            "importance": 0.05802182898704864,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "log1p_total_amount_30d",
+            "importance": 0.05134868990430814,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "importance": 0.040811645466714966,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "top_bank_count_30d",
+            "importance": 0.038135850435637615,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "lag_3w_count",
+            "importance": 0.02461693255290805,
+            "importance_type": "tree_impurity_or_gain"
+          }
+        ],
+        "permutation_importance_val_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/permutation_importance_val_random_forest_classifier.csv",
+        "top_10_permutation_val": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "perm_importance_mean_pr_auc": 0.0615653969025331,
+            "perm_importance_std": 0.0220996940916666
+          },
+          {
+            "feature": "log1p_total_amount_30d",
+            "perm_importance_mean_pr_auc": 0.01635428584411372,
+            "perm_importance_std": 0.01368203953389537
+          },
+          {
+            "feature": "district_centroid_lat",
+            "perm_importance_mean_pr_auc": 0.015976640005193138,
+            "perm_importance_std": 0.0050212402696610745
+          },
+          {
+            "feature": "count_prev_30d",
+            "perm_importance_mean_pr_auc": 0.014582114461674872,
+            "perm_importance_std": 0.01497685605385938
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "perm_importance_mean_pr_auc": 0.011070117459778123,
+            "perm_importance_std": 0.013623161557515275
+          },
+          {
+            "feature": "count_prev_7d",
+            "perm_importance_mean_pr_auc": 0.010189230088784067,
+            "perm_importance_std": 0.01407935875434568
+          },
+          {
+            "feature": "district_centroid_lon",
+            "perm_importance_mean_pr_auc": 0.009362220107045526,
+            "perm_importance_std": 0.005818282725586453
+          },
+          {
+            "feature": "rolling_mean_7d_4w",
+            "perm_importance_mean_pr_auc": 0.0081371113891418,
+            "perm_importance_std": 0.015147128364862272
+          },
+          {
+            "feature": "share_aeps_channel_30d",
+            "perm_importance_mean_pr_auc": 0.007399938750747126,
+            "perm_importance_std": 0.0023867275688182065
+          },
+          {
+            "feature": "trend_ratio_7d_vs_30d",
+            "perm_importance_mean_pr_auc": 0.007014407993157312,
+            "perm_importance_std": 0.004103166772732737
+          }
+        ]
+      }
+    },
+    "xgboost_classifier": {
+      "status": "trained",
+      "audit": {
+        "model_name": "xgboost_classifier",
+        "algorithm": "XGBClassifier",
+        "status": "trained",
+        "preprocessing_mode": "full_tree_unscaled",
+        "numeric_features_used": [
+          "ref_year",
+          "ref_month",
+          "ref_week_of_year",
+          "sin_month",
+          "cos_month",
+          "is_month_boundary",
+          "count_prev_7d",
+          "count_prev_14d",
+          "count_prev_30d",
+          "lag_2w_count",
+          "lag_3w_count",
+          "lag_4w_count",
+          "rolling_mean_7d_4w",
+          "rolling_std_7d_4w",
+          "wow_count_change",
+          "trend_ratio_7d_vs_30d",
+          "days_since_last_event",
+          "weekend_event_share_30d",
+          "sin_mean_hour_30d",
+          "cos_mean_hour_30d",
+          "share_morning_30d",
+          "share_afternoon_30d",
+          "share_evening_30d",
+          "share_night_30d",
+          "median_reporting_lag_hrs_30d",
+          "log1p_median_amount_30d",
+          "log1p_mean_amount_30d",
+          "log1p_max_amount_30d",
+          "log1p_total_amount_30d",
+          "share_amt_lt_10k_30d",
+          "share_amt_10k_50k_30d",
+          "share_amt_50k_2l_30d",
+          "share_amt_gt_2l_30d",
+          "unique_banks_30d",
+          "top_bank_count_30d",
+          "bank_concentration_hhi_30d",
+          "share_public_bank_30d",
+          "share_private_bank_30d",
+          "share_payment_bank_30d",
+          "bank_missing_rate_30d",
+          "share_atm_channel_30d",
+          "share_aeps_channel_30d",
+          "share_mule_channel_30d",
+          "non_withdrawal_complaint_count_30d",
+          "district_centroid_lat",
+          "district_centroid_lon",
+          "expanding_area_mean_7d",
+          "area_nonzero_rate_12w",
+          "area_ratio_vs_expanding_mean",
+          "state_total_prev_7d",
+          "state_total_prev_30d",
+          "area_share_of_state_30d",
+          "district_rank_in_state_30d"
+        ],
+        "hyperparameters": {
+          "n_estimators": 250,
+          "learning_rate": 0.04,
+          "max_depth": 4,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.5,
+          "reg_lambda": 2.0,
+          "min_child_weight": 5.0,
+          "eval_metric": "logloss",
+          "random_state": 42,
+          "n_jobs": -1,
+          "scale_pos_weight": 3.6512
+        },
+        "training_duration_sec": 0.45560814700002084,
+        "scale_pos_weight_comparison": [
+          {
+            "variant": "unweighted_1.0",
+            "scale_pos_weight": 1.0,
+            "duration_sec": 0.5141,
+            "val_precision": 0.5,
+            "val_recall": 0.4513,
+            "val_f1": 0.4744,
+            "val_roc_auc": 0.8368,
+            "val_pr_auc": 0.5557
+          },
+          {
+            "variant": "balanced_train_ratio",
+            "scale_pos_weight": 3.6512,
+            "duration_sec": 0.4556,
+            "val_precision": 0.3632,
+            "val_recall": 0.7168,
+            "val_f1": 0.4821,
+            "val_roc_auc": 0.8378,
+            "val_pr_auc": 0.5491
+          }
+        ],
+        "warnings_logged": []
+      },
+      "train_metrics": {
+        "accuracy": 0.9119,
+        "precision": 0.7126,
+        "recall": 0.9893,
+        "f1_score": 0.8285,
+        "roc_auc": 0.9776,
+        "pr_auc": 0.9101,
+        "brier_score": 0.0771,
+        "precision_at_10": 0.7462,
+        "recall_at_10": 0.9015,
+        "confusion_matrix": {
+          "tn": 1818,
+          "fp": 223,
+          "fn": 6,
+          "tp": 553
+        }
+      },
+      "val_metrics": {
+        "accuracy": 0.7441,
+        "precision": 0.3632,
+        "recall": 0.7168,
+        "f1_score": 0.4821,
+        "roc_auc": 0.8378,
+        "pr_auc": 0.5491,
+        "brier_score": 0.1544,
+        "precision_at_10": 0.4118,
+        "recall_at_10": 0.6223,
+        "confusion_matrix": {
+          "tn": 425,
+          "fp": 142,
+          "fn": 32,
+          "tp": 81
+        }
+      },
+      "prediction_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/predictions/classification_val_xgboost_classifier.csv",
+      "metadata_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/model_metadata/classification_xgboost_classifier_metadata.json",
+      "artifact_info": {
+        "artifact_path": "Cybercrime_Cash_Withdrawal_Forecasting/models/classification/xgboost_classifier.joblib",
+        "file_size_bytes": 96806,
+        "sha256": "42022bae7bb1ba0b71fa4c8963d7480634e24faa53cc6c779ce73560550b08ac",
+        "reload_verified": true,
+        "max_abs_diff_on_reload": 0.0
+      },
+      "feature_importance": {
+        "native_importance_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/feature_importance_native_xgboost_classifier.csv",
+        "top_10_native": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "importance": 0.10264576971530914,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_30d",
+            "importance": 0.08877314627170563,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "rolling_mean_7d_4w",
+            "importance": 0.08138402551412582,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "count_prev_7d",
+            "importance": 0.0365820974111557,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "importance": 0.019483542069792747,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "days_since_last_event",
+            "importance": 0.019042406231164932,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "area_ratio_vs_expanding_mean",
+            "importance": 0.016580482944846153,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "area_share_of_state_30d",
+            "importance": 0.01653313636779785,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "dominant_channel_30d_ATM",
+            "importance": 0.01575145497918129,
+            "importance_type": "tree_impurity_or_gain"
+          },
+          {
+            "feature": "trend_ratio_7d_vs_30d",
+            "importance": 0.015225260518491268,
+            "importance_type": "tree_impurity_or_gain"
+          }
+        ],
+        "permutation_importance_val_file": "Cybercrime_Cash_Withdrawal_Forecasting/outputs/phase_4/classification/permutation_importance_val_xgboost_classifier.csv",
+        "top_10_permutation_val": [
+          {
+            "feature": "expanding_area_mean_7d",
+            "perm_importance_mean_pr_auc": 0.21073700242247603,
+            "perm_importance_std": 0.033185250329840744
+          },
+          {
+            "feature": "district_centroid_lat",
+            "perm_importance_mean_pr_auc": 0.01778967349341696,
+            "perm_importance_std": 0.008579788297413444
+          },
+          {
+            "feature": "non_withdrawal_complaint_count_30d",
+            "perm_importance_mean_pr_auc": 0.014170119509330625,
+            "perm_importance_std": 0.010352592291793746
+          },
+          {
+            "feature": "bank_missing_rate_30d",
+            "perm_importance_mean_pr_auc": 0.010955063261707077,
+            "perm_importance_std": 0.004692441947526763
+          },
+          {
+            "feature": "weekend_event_share_30d",
+            "perm_importance_mean_pr_auc": 0.010644728945360593,
+            "perm_importance_std": 0.008849207235156089
+          },
+          {
+            "feature": "share_aeps_channel_30d",
+            "perm_importance_mean_pr_auc": 0.009610356134612441,
+            "perm_importance_std": 0.00674127459742626
+          },
+          {
+            "feature": "count_prev_7d",
+            "perm_importance_mean_pr_auc": 0.007519713346229218,
+            "perm_importance_std": 0.013225082562486999
+          },
+          {
+            "feature": "log1p_median_amount_30d",
+            "perm_importance_mean_pr_auc": 0.006473848779001557,
+            "perm_importance_std": 0.0041289687793325805
+          },
+          {
+            "feature": "cos_mean_hour_30d",
+            "perm_importance_mean_pr_auc": 0.004528837902178428,
+            "perm_importance_std": 0.004847880335979205
+          },
+          {
+            "feature": "count_prev_30d",
+            "perm_importance_mean_pr_auc": 0.004446824662105386,
+            "perm_importance_std": 0.008116869674827824
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "overall_passed": true,
+  "passed_count": 12,
+  "total_checks": 12,
+  "checks": [
+    {
+      "check": "required_files_exist",
+      "passed": true,
+      "detail": "Missing files: []"
+    },
+    {
+      "check": "no_duplicate_panel_keys",
+      "passed": true,
+      "detail": "Duplicate (district, reference_date) rows: 0"
+    },
+    {
+      "check": "chronological_split_and_embargo",
+      "passed": true,
+      "detail": "Train target_end (2025-05-04) -> Val ref (2025-05-11): gap=7d | Val target_end (2025-09-07) -> Test ref (2025-09-14): gap=7d"
+    },
+    {
+      "check": "strict_point_in_time_window_separation",
+      "passed": true,
+      "detail": "Verified feature_cutoff_ts < target_window_start on 100% of rows."
+    },
+    {
+      "check": "no_cross_target_leakage",
+      "passed": true,
+      "detail": "classification_train contains regression target: False | regression_train contains classification target: False"
+    },
+    {
+      "check": "no_prohibited_or_pii_features",
+      "passed": true,
+      "detail": "Prohibited in classification: [] | Prohibited in regression: []"
+    },
+    {
+      "check": "valid_target_domains",
+      "passed": true,
+      "detail": "high_activity values=[0, 1], future_7d_count range=[0, 47]"
+    },
+    {
+      "check": "valid_geographic_identifiers",
+      "passed": true,
+      "detail": "Canonical districts=40, states=10, India bounds valid=True"
+    },
+    {
+      "check": "valid_numeric_ranges",
+      "passed": true,
+      "detail": "Infinities=False, negative_counts=0"
+    },
+    {
+      "check": "consistent_split_schemas",
+      "passed": true,
+      "detail": "Classification schema match=True, Regression schema match=True"
+    },
+    {
+      "check": "deterministic_train_threshold_consistency",
+      "passed": true,
+      "detail": "Verified high_activity == (future_7d_withdrawal_count >= 13) on 100% of rows."
+    },
+    {
+      "check": "reusable_pipelines_zero_nans",
+      "passed": true,
+      "detail": "Pipeline transform check: {'linear_standard': {'shape_tr': [2600, 75], 'shape_te': [600, 75], 'total_nans': 0}, 'linear_minmax': {'shape_tr': [2600, 75], 'shape_te': [600, 75], 'total_nans': 0}, 'tree_unscaled': {'shape_tr': [2600, 75], 'shape_te': [600, 75], 'total_nans': 0}}"
+    }
+  ]
+}

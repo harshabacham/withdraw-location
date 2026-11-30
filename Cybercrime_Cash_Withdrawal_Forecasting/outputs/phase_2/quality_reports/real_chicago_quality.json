@@ -1,0 +1,234 @@
+{
+  "missing_analysis": {
+    "total_cells": 752004,
+    "total_missing_cells": 9815,
+    "overall_missing_pct": 1.3052,
+    "columns_with_missing": {
+      "location_description": {
+        "missing_count": 2729,
+        "missing_pct": 7.984
+      },
+      "community_area": {
+        "missing_count": 6,
+        "missing_pct": 0.018
+      },
+      "x_coordinate": {
+        "missing_count": 1416,
+        "missing_pct": 4.143
+      },
+      "y_coordinate": {
+        "missing_count": 1416,
+        "missing_pct": 4.143
+      },
+      "latitude": {
+        "missing_count": 1416,
+        "missing_pct": 4.143
+      },
+      "longitude": {
+        "missing_count": 1416,
+        "missing_pct": 4.143
+      },
+      "location": {
+        "missing_count": 1416,
+        "missing_pct": 4.143
+      }
+    },
+    "columns_above_5pct": [
+      "location_description"
+    ],
+    "columns_above_20pct": [],
+    "columns_above_40pct": []
+  },
+  "duplicate_analysis": {
+    "exact_duplicate_extra_rows": 0,
+    "exact_duplicate_involved_rows": 0,
+    "exact_duplicate_pct": 0.0,
+    "near_duplicate_check": null
+  },
+  "invalid_values": {
+    "date_checks": {
+      "column": "date",
+      "unparseable_non_null": 0,
+      "future_dates_after_now": 0,
+      "dates_before_2000": 0
+    },
+    "coordinate_checks": {
+      "lat_col": "latitude",
+      "lon_col": "longitude",
+      "out_of_global_bounds": 0,
+      "zero_zero_null_island": 0
+    }
+  },
+  "formatting_issues": {
+    "block": {
+      "leading_or_trailing_whitespace_rows": 0,
+      "raw_unique_values": 14658,
+      "normalized_lower_strip_unique": 14108,
+      "variant_spelling_or_case_collisions": 550
+    },
+    "location": {
+      "leading_or_trailing_whitespace_rows": 32766,
+      "raw_unique_values": 22833,
+      "normalized_lower_strip_unique": 22833,
+      "variant_spelling_or_case_collisions": 0
+    }
+  },
+  "outlier_analysis": {
+    "id": {
+      "q1": 13147915.5,
+      "median": 13353107.5,
+      "q3": 13550568.75,
+      "iqr": 402653.25,
+      "iqr_lower_fence": 12543935.625,
+      "iqr_upper_fence": 14154548.625,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 316,
+      "p99": 14144149.23,
+      "p999": 14365824.511,
+      "max": 14401175.0
+    },
+    "iucr": {
+      "q1": 1130.0,
+      "median": 1152.0,
+      "q3": 1154.0,
+      "iqr": 24.0,
+      "iqr_lower_fence": 1094.0,
+      "iqr_upper_fence": 1190.0,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 5163,
+      "p99": 1242.0,
+      "p999": 1261.0,
+      "max": 1263.0
+    },
+    "beat": {
+      "q1": 624.0,
+      "median": 1232.0,
+      "q3": 1834.0,
+      "iqr": 1210.0,
+      "iqr_lower_fence": -1191.0,
+      "iqr_upper_fence": 3649.0,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 64,
+      "p99": 2533.0,
+      "p999": 6100.0,
+      "max": 6100.0
+    },
+    "district": {
+      "q1": 6.0,
+      "median": 12.0,
+      "q3": 18.0,
+      "iqr": 12.0,
+      "iqr_lower_fence": -12.0,
+      "iqr_upper_fence": 36.0,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 64,
+      "p99": 25.0,
+      "p999": 61.0,
+      "max": 61.0
+    },
+    "ward": {
+      "q1": 12.0,
+      "median": 27.0,
+      "q3": 40.0,
+      "iqr": 28.0,
+      "iqr_lower_fence": -30.0,
+      "iqr_upper_fence": 82.0,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 50.0,
+      "p999": 50.0,
+      "max": 50.0
+    },
+    "community_area": {
+      "q1": 13.0,
+      "median": 28.0,
+      "q3": 49.0,
+      "iqr": 36.0,
+      "iqr_lower_fence": -41.0,
+      "iqr_upper_fence": 103.0,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 77.0,
+      "p999": 77.0,
+      "max": 77.0
+    },
+    "fbi_code": {
+      "q1": 11.0,
+      "median": 11.0,
+      "q3": 11.0,
+      "iqr": 0.0,
+      "iqr_lower_fence": 11.0,
+      "iqr_upper_fence": 11.0,
+      "below_lower_fence_count": 3394,
+      "above_upper_fence_count": 230,
+      "p99": 11.0,
+      "p999": 13.0,
+      "max": 17.0
+    },
+    "x_coordinate": {
+      "q1": 1153562.25,
+      "median": 1166758.5,
+      "q3": 1176085.0,
+      "iqr": 22522.75,
+      "iqr_lower_fence": 1119778.125,
+      "iqr_upper_fence": 1209869.125,
+      "below_lower_fence_count": 436,
+      "above_upper_fence_count": 0,
+      "p99": 1197240.0,
+      "p999": 1202663.425,
+      "max": 1205117.0
+    },
+    "y_coordinate": {
+      "q1": 1867705.75,
+      "median": 1901192.5,
+      "q3": 1919502.75,
+      "iqr": 51797.0,
+      "iqr_lower_fence": 1790010.25,
+      "iqr_upper_fence": 1997198.25,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 1948331.3,
+      "p999": 1950508.47,
+      "max": 1951493.0
+    },
+    "year": {
+      "q1": 2023.0,
+      "median": 2023.0,
+      "q3": 2024.0,
+      "iqr": 1.0,
+      "iqr_lower_fence": 2021.5,
+      "iqr_upper_fence": 2025.5,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 2024.0,
+      "p999": 2024.0,
+      "max": 2024.0
+    },
+    "latitude": {
+      "q1": 41.7929,
+      "median": 41.8845,
+      "q3": 41.935,
+      "iqr": 0.1421,
+      "iqr_lower_fence": 41.5798,
+      "iqr_upper_fence": 42.1481,
+      "below_lower_fence_count": 0,
+      "above_upper_fence_count": 0,
+      "p99": 42.014,
+      "p999": 42.0198,
+      "max": 42.0225
+    },
+    "longitude": {
+      "q1": -87.7116,
+      "median": -87.6632,
+      "q3": -87.6291,
+      "iqr": 0.0825,
+      "iqr_lower_fence": -87.8354,
+      "iqr_upper_fence": -87.5053,
+      "below_lower_fence_count": 429,
+      "above_upper_fence_count": 0,
+      "p99": -87.5528,
+      "p999": -87.5336,
+      "max": -87.5245
+    }
+  }
+}

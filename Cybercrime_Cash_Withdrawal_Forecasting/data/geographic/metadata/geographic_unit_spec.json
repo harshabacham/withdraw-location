@@ -1,0 +1,47 @@
+{
+  "geographic_unit": "district",
+  "country": "India",
+  "states_count": 10,
+  "states_list": [
+    "Delhi",
+    "Haryana",
+    "Jharkhand",
+    "Karnataka",
+    "Maharashtra",
+    "Rajasthan",
+    "Tamil Nadu",
+    "Telangana",
+    "Uttar Pradesh",
+    "West Bengal"
+  ],
+  "districts_count": 40,
+  "coordinate_fields": [
+    "latitude",
+    "longitude"
+  ],
+  "coordinate_precision": "district_administrative_centroid",
+  "unsupported_granularities": [
+    "ATM terminal / machine ID",
+    "Bank branch address",
+    "Street / locality / pin-code micro-grid",
+    "Individual suspect or victim residence"
+  ],
+  "geography_semantics": {
+    "complaint_geography": "State/district associated with the reported cybercrime complaint record.",
+    "reported_withdrawal_geography": "District centroid tagged as synthetic_reported_withdrawal_location (30144 events, 83.97%) or synthetic_reported_transaction_location (5756 events, 16.03%).",
+    "verified_withdrawal_location": "NOT PRESENT in this dataset. Verified physical withdrawal locations require bank switch logs, ATM CCTV/journal verification, and law-enforcement investigation."
+  },
+  "source_file_fingerprints": {
+    "processed_events_withdrawal_sha256": "d688800b1d996eb47e4d2ce62ff9134136dadd6360ed4f519c3f57cb6246afc1",
+    "cleaned_events_all_sha256": "4b264df563af8276f586ea2a4464efd1a1aade7a50942d06ed0c603651264f1b",
+    "geographic_master_districts_csv_sha256": "afb95e798ee5134168360ad1b2786a94963d1da04ba55855d45696f15dbee741"
+  },
+  "data_coverage": {
+    "first_observed_date": "2024-01-01",
+    "last_observed_date": "2025-12-31",
+    "min_district_withdrawal_events": 359,
+    "max_district_withdrawal_events": 2070,
+    "total_withdrawal_events": 35900,
+    "total_all_cybercrime_events": 44868
+  }
+}
