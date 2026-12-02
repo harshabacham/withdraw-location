@@ -7,9 +7,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import L from 'leaflet';
-import { Bell, Download, Loader2, MapPin, Pause, Play, RotateCcw, Search, SkipForward } from 'lucide-react';
-import type { AlertDraftInput } from '../lib/alertsModel';
+import { Loader2, MapPin, Pause, Play, RotateCcw, Search, SkipForward } from 'lucide-react';
+import { IndiaRiskMapCanvas, type MapDistrictPoint } from './IndiaRiskMapCanvas';
 import {
   computeLocalForecast,
   getLocalPredictOptions,
@@ -18,11 +17,6 @@ import {
   type PredictResponse,
   type TimeBucket,
 } from '../lib/forecastEngine';
-
-interface PredictorWorkspaceProps {
-  onDispatchAlert?: (draft: AlertDraftInput) => void;
-  onAutoAlertDispatched?: () => void;
-}
 
 interface StreamComplaintEvent {
   eventId: string;
@@ -49,7 +43,6 @@ interface LiveScoredEntry {
   channel: string;
   bankName: string;
   fraudType: string;
-  autoAlertId?: string;
 }
 
 const DEFAULT_FORM = {
@@ -88,10 +81,7 @@ function markerFillColor(status: PredictedLocation['activityStatus']): string {
   return '#2563eb';
 }
 
-export function PredictorWorkspace({
-  onDispatchAlert,
-  onAutoAlertDispatched,
-}: PredictorWorkspaceProps) {
+export function PredictorWorkspace() {
   const initialOptions = useMemo(() => getLocalPredictOptions(), []);
   const initialResult = useMemo(
     () =>
@@ -118,16 +108,11 @@ export function PredictorWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [amountError, setAmountError] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [streamEvents, setStreamEvents] = useState<StreamComplaintEvent[]>([]);
   const [streamRunning, setStreamRunning] = useState(false);
-  const [autoDispatchAlerts, setAutoDispatchAlerts] = useState(false);
   const [streamCursor, setStreamCursor] = useState(0);
   const [liveFeed, setLiveFeed] = useState<LiveScoredEntry[]>([]);
 
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-  const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const timeRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const locationRowButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const amountInputRef = useRef<HTMLInputElement | null>(null);
@@ -303,37 +288,6 @@ export function PredictorWorkspace({
         const resolvedBank = nextPayload.bankName !== 'ANY' ? nextPayload.bankName : p.topBank;
         const resolvedFraud = nextPayload.fraudType !== 'ANY' ? nextPayload.fraudType : 'UPI / QR Fraud';
 
-        let autoAlertId: string | undefined;
-        if (autoDispatchAlerts && p.estimatedProbability >= 0.42) {
-          try {
-            const alertRes = await fetch('/api/alerts/dispatch', {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                geographicId: p.geographicId,
-                probability: p.estimatedProbability,
-                expected7dCount: p.expected7dCount,
-                bankName: resolvedBank,
-                channel: resolvedChannel,
-                fraudType: resolvedFraud,
-                amountInr: evt.amountInr,
-                caseReference: evt.eventId,
-                recipients: ['LEA_LOCAL', 'BANK_NODAL', 'I4C_OFFICER'],
-                deliveryChannels: ['DASHBOARD', 'WEBHOOK'],
-                notes: `Auto-triggered from live NCRP complaint stream (${evt.eventId}) exceeding 42% hotspot threshold.`,
-              }),
-            });
-            if (alertRes.ok) {
-              const alertJson = (await alertRes.json()) as { alert?: { id: string } };
-              autoAlertId = alertJson.alert?.id;
-              onAutoAlertDispatched?.();
-            }
-          } catch {
-            // Keep stream resilient
-          }
-        }
-
         setLiveFeed((prev) => [
           {
             eventId: evt.eventId,
@@ -347,13 +301,12 @@ export function PredictorWorkspace({
             channel: resolvedChannel,
             bankName: resolvedBank,
             fraudType: resolvedFraud,
-            autoAlertId,
           },
           ...prev.slice(0, 4),
         ]);
       }
     },
-    [options, autoDispatchAlerts, onAutoAlertDispatched]
+    [options]
   );
 
   const handleStepStream = useCallback(() => {
@@ -407,110 +360,31 @@ export function PredictorWorkspace({
     );
   }, []);
 
-  // Initialize Leaflet map safely
-  useEffect(() => {
-    if (!mapContainerRef.current || mapInstanceRef.current) return;
-    try {
-      const map = L.map(mapContainerRef.current, {
-        center: [22.4, 79.2],
-        zoom: 5,
-        minZoom: 4,
-        maxZoom: 11,
-        scrollWheelZoom: false,
-        keyboard: true,
-      });
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 18,
-      }).addTo(map);
-
-      markersLayerRef.current = L.layerGroup().addTo(map);
-      mapInstanceRef.current = map;
-
-      return () => {
-        try {
-          map.remove();
-        } catch {
-          // Ignore teardown errors
-        }
-        mapInstanceRef.current = null;
-        markersLayerRef.current = null;
-      };
-    } catch {
-      setMapUnavailable(true);
-    }
-  }, []);
-
-  // Update map markers when forecast results or focused district change
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    const layer = markersLayerRef.current;
-    if (!map || !layer || !result) return;
-
-    try {
-      layer.clearLayers();
-
-      for (const loc of result.topLocations) {
-        const isFocused = loc.geographicId === activeLocation?.geographicId;
-        const radius = isFocused ? 14 : Math.max(8, Math.round(loc.estimatedProbability * 13));
-        const marker = L.circleMarker([loc.latitude, loc.longitude], {
-          radius,
-          fillColor: markerFillColor(loc.activityStatus),
-          color: isFocused ? '#0f172a' : '#ffffff',
-          weight: isFocused ? 3 : 1.5,
-          opacity: 1,
-          fillOpacity: isFocused ? 0.95 : 0.78,
-        });
-
-        const tip = document.createElement('div');
-        const title = document.createElement('div');
-        title.style.fontWeight = '600';
-        title.style.color = '#0f172a';
-        title.textContent = `#${loc.rank} ${loc.district}, ${loc.state}`;
-
-        const line1 = document.createElement('div');
-        line1.style.fontFamily = 'IBM Plex Mono, monospace';
-        line1.style.fontSize = '11px';
-        line1.style.color = '#334155';
-        line1.textContent = `High-Activity Likelihood: ${(loc.estimatedProbability * 100).toFixed(1)}%`;
-
-        const line2 = document.createElement('div');
-        line2.style.fontFamily = 'IBM Plex Mono, monospace';
-        line2.style.fontSize = '11px';
-        line2.style.color = '#334155';
-        line2.textContent = `Expected 7-Day Volume: ${loc.expected7dCount.toFixed(1)} (${loc.expectedRange80[0]}–${loc.expectedRange80[1]})`;
-
-        tip.append(title, line1, line2);
-        marker.bindTooltip(tip, { direction: 'top', offset: [0, -8] });
-        marker.on('click', () => handleSelectLocation(loc));
-        marker.addTo(layer);
-      }
-    } catch {
-      // Keep textual results functional even if map update fails
-    }
-  }, [result, activeLocation?.geographicId, handleSelectLocation]);
-
-  // Smoothly fit bounds whenever a new prediction set arrives
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    if (!map || !result || result.topLocations.length === 0) return;
-
-    try {
-      if (result.topLocations.length === 1) {
-        const only = result.topLocations[0];
-        map.setView([only.latitude, only.longitude], 8, { animate: true });
-        return;
-      }
-
-      const bounds = L.latLngBounds(
-        result.topLocations.map((l) => [l.latitude, l.longitude] as [number, number])
+  const forecastMapPoints = useMemo<MapDistrictPoint[]>(() => {
+    return result.topLocations.map((loc) => {
+      const color = markerFillColor(loc.activityStatus);
+      const heatIntensity = Math.min(
+        1,
+        Math.max(0.2, loc.estimatedProbability * 0.65 + (loc.expected7dCount / 28) * 0.35)
       );
-      map.fitBounds(bounds.pad(0.35), { maxZoom: 8, animate: true });
-    } catch {
-      // Ignore viewport fit errors
-    }
-  }, [result]);
+      return {
+        id: loc.geographicId,
+        name: loc.district,
+        state: loc.state,
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        probability: loc.estimatedProbability,
+        expected7dCount: loc.expected7dCount,
+        color,
+        radius: Math.max(8, Math.round(loc.estimatedProbability * 13)),
+        heatIntensity,
+        heatColor: color === '#dc2626' ? '#dc2626' : color === '#d97706' ? '#f59e0b' : '#3b82f6',
+        rankLabel: `#${loc.rank}`,
+        subtitle: `${loc.dominantChannel} · ${loc.topBank}`,
+        showLabel: true,
+      };
+    });
+  }, [result.topLocations]);
 
   const handleStateChange = (nextState: string) => {
     setForm((prev) => ({
@@ -591,15 +465,6 @@ export function PredictorWorkspace({
     return parts.join(' · ');
   }, [result.inputSummary]);
 
-  const pdfHref = useMemo(() => {
-    const scopeState = activeLocation?.state || (form.state !== 'ALL' ? form.state : 'ALL');
-    const params = new URLSearchParams({
-      state: scopeState,
-      format: 'pdf',
-    });
-    return `/api/reports/intelligence?${params.toString()}`;
-  }, [activeLocation?.state, form.state]);
-
   return (
     <div className="space-y-6">
       {/* Polite Live Region for Screen-Reader Status Announcements */}
@@ -619,16 +484,7 @@ export function PredictorWorkspace({
         </div>
 
         {streamEvents.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={autoDispatchAlerts}
-                onChange={(e) => setAutoDispatchAlerts(e.target.checked)}
-                className="rounded border-slate-300 text-red-700"
-              />
-              <span>Auto-alert ≥ 42%</span>
-            </label>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -709,7 +565,6 @@ export function PredictorWorkspace({
                   <th className="py-2 px-4 text-right font-medium">Amount</th>
                   <th className="py-2 px-4 font-medium">Predicted Top Hotspot</th>
                   <th className="py-2 px-4 text-right font-medium">Risk Likelihood</th>
-                  <th className="py-2 px-4 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -729,36 +584,6 @@ export function PredictorWorkspace({
                       }`}
                     >
                       {(item.probability * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2 px-4 text-right">
-                      {item.autoAlertId ? (
-                        <span className="font-mono text-[11px] font-semibold text-emerald-700">
-                          Alert Sent ({item.autoAlertId.slice(-4)})
-                        </span>
-                      ) : (
-                        onDispatchAlert && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setStreamRunning(false);
-                              onDispatchAlert({
-                                geographicId: item.geographicId,
-                                district: item.predictedDistrict,
-                                state: item.predictedState,
-                                probability: item.probability,
-                                expected7dCount: item.expected7dCount,
-                                bankName: item.bankName,
-                                channel: item.channel,
-                                fraudType: item.fraudType,
-                                amountInr: item.amountInr,
-                              });
-                            }}
-                            className="text-xs font-semibold text-red-700 hover:text-red-900 cursor-pointer"
-                          >
-                            Trigger Alert
-                          </button>
-                        )
-                      )}
                     </td>
                   </tr>
                 ))}
@@ -1062,51 +887,10 @@ export function PredictorWorkspace({
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <span
-                      className={`text-xs font-semibold mr-1 ${statusColorClass(activeLocation.activityStatus)}`}
+                      className={`text-xs font-semibold ${statusColorClass(activeLocation.activityStatus)}`}
                     >
                       {activeLocation.activityStatus}
                     </span>
-                    {onDispatchAlert && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onDispatchAlert({
-                            geographicId: activeLocation.geographicId,
-                            district: activeLocation.district,
-                            state: activeLocation.state,
-                            probability: activeLocation.estimatedProbability,
-                            expected7dCount: activeLocation.expected7dCount,
-                            bankName:
-                              result.inputSummary.bankName !== 'ANY'
-                                ? result.inputSummary.bankName
-                                : activeLocation.topBank,
-                            channel:
-                              result.inputSummary.channel !== 'ANY'
-                                ? result.inputSummary.channel
-                                : activeLocation.dominantChannel,
-                            fraudType:
-                              result.inputSummary.fraudType !== 'ANY'
-                                ? result.inputSummary.fraudType
-                                : 'UPI / QR Fraud',
-                            amountInr: result.inputSummary.amountInr,
-                          })
-                        }
-                        aria-label={`Send proactive LEA and bank alert for ${activeLocation.district}`}
-                        className="px-3 py-1.5 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                      >
-                        <Bell className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Send Alert</span>
-                      </button>
-                    )}
-                    <a
-                      href={pdfHref}
-                      download
-                      aria-label={`Download PDF forecast brief for ${activeLocation.state}`}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>PDF Brief</span>
-                    </a>
                   </div>
                 </div>
 
@@ -1204,18 +988,19 @@ export function PredictorWorkspace({
                 </span>
               </div>
             </div>
-            {mapUnavailable ? (
-              <div className="p-6 text-xs text-slate-600 bg-slate-50">
-                Interactive map tiles are currently unavailable. Use the ranked locations table below to inspect all predicted withdrawal districts.
-              </div>
-            ) : (
-              <div
-                ref={mapContainerRef}
-                role="region"
-                aria-label="Interactive map of top predicted cash-withdrawal hotspot districts"
-                className="w-full h-[320px] z-10"
-              />
-            )}
+            <IndiaRiskMapCanvas
+              points={forecastMapPoints}
+              selectedId={activeLocation?.geographicId ?? null}
+              onSelectPoint={(id) => {
+                const match = result.topLocations.find((l) => l.geographicId === id);
+                if (match) handleSelectLocation(match);
+              }}
+              showHeatmap
+              highlightState={form.state}
+              autoFitPoints={form.state !== 'ALL'}
+              heightClassName="h-[360px]"
+              ariaLabel="Interactive map of top predicted cash-withdrawal hotspot districts"
+            />
           </section>
 
           {/* Ranked Likely Withdrawal Locations Table */}
