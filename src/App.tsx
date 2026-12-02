@@ -7,11 +7,21 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { Bell, Download, FileText, MapPin, Menu, Search, X } from 'lucide-react';
+import {
+  BarChart3,
+  Bell,
+  Download,
+  MapPin,
+  Menu,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
 import { AlertsLeaWorkspace } from './components/AlertsLeaWorkspace';
+import { CitizenSafetyWorkspace } from './components/CitizenSafetyWorkspace';
+import { MlLabWorkspace } from './components/MlLabWorkspace';
 import { PredictorWorkspace } from './components/PredictorWorkspace';
 import { GeographicForecastMap } from './components/phase7/GeographicForecastMap';
-import { IntelligenceReportStudio } from './components/phase7/IntelligenceReportStudio';
 import type { AlertDraftInput } from './lib/alertsModel';
 import type { Phase7DashboardBundle } from './types/phase7';
 
@@ -52,17 +62,18 @@ class WorkspaceErrorBoundary extends Component<
   }
 }
 
-type ActiveView = 'predict' | 'map' | 'alerts' | 'reports';
+type ActiveView = 'citizen' | 'predict' | 'map' | 'alerts' | 'mllab';
 
 const NAV_LINKS: Array<{ id: ActiveView; label: string; icon: typeof Search }> = [
+  { id: 'citizen', label: 'Citizen Help', icon: ShieldCheck },
   { id: 'predict', label: 'Forecast', icon: Search },
-  { id: 'map', label: 'Risk Heatmap', icon: MapPin },
-  { id: 'alerts', label: 'Alerts & LEA', icon: Bell },
-  { id: 'reports', label: 'Reports', icon: FileText },
+  { id: 'map', label: 'Risk Map', icon: MapPin },
+  { id: 'alerts', label: 'LEA & Alerts', icon: Bell },
+  { id: 'mllab', label: 'ML & Reports', icon: BarChart3 },
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>('predict');
+  const [activeView, setActiveView] = useState<ActiveView>('citizen');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bundle, setBundle] = useState<Phase7DashboardBundle | null>(null);
   const [selectedDistrictId, setSelectedDistrictId] = useState<string>('IND_DIST_013');
@@ -87,9 +98,9 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileMenuOpen]);
 
-  // Lazy-load full map/report bundle only when user opens Risk Heatmap or Reports
+  // Lazy-load full map/ML/report bundle only when user opens Risk Map or ML & Reports
   useEffect(() => {
-    if ((activeView !== 'map' && activeView !== 'reports') || bundle) return;
+    if ((activeView !== 'map' && activeView !== 'mllab') || bundle) return;
     let cancelled = false;
     async function loadBundle() {
       try {
@@ -103,13 +114,15 @@ export default function App() {
         if (!cancelled) {
           setBundle(data);
           if (data.areas.length > 0) {
-            const top = [...data.areas].sort((a, b) => a.classification_rank - b.classification_rank)[0];
+            const top = [...data.areas].sort(
+              (a, b) => a.classification_rank - b.classification_rank
+            )[0];
             if (top) setSelectedDistrictId(top.geographic_id);
           }
         }
       } catch (err) {
         if (!cancelled) {
-          setBundleError(err instanceof Error ? err.message : 'Unable to load map data.');
+          setBundleError(err instanceof Error ? err.message : 'Unable to load dashboard data.');
         }
       } finally {
         if (!cancelled) {
@@ -159,8 +172,8 @@ export default function App() {
 
       {/* Clean 3-Zone Top Navigation Bar */}
       <header className="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-        <div className="max-w-[1320px] h-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          {/* Left: Brand Wordmark */}
+        <div className="max-w-[1320px] h-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
+          {/* Left: Single-element Brand Wordmark */}
           <div className="flex items-center gap-3 shrink-0">
             <button
               ref={mobileToggleRef}
@@ -179,15 +192,15 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => handleSelectView('predict')}
-              aria-label="Withdrawal Forecast — Return to forecast workspace"
-              className="font-display font-bold text-base tracking-tight text-slate-900 whitespace-nowrap cursor-pointer rounded-sm"
+              onClick={() => handleSelectView('citizen')}
+              aria-label="CyberShield India — Return to Citizen Help"
+              className="font-display font-bold text-base tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer rounded-sm"
             >
-              Withdrawal Forecast
+              CyberShield India
             </button>
           </div>
 
-          {/* Center: 3 Concise Navigation Links */}
+          {/* Center: 5 Concise Single-Line Navigation Links */}
           <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
             {NAV_LINKS.map((item, idx) => {
               const Icon = item.icon;
@@ -202,7 +215,7 @@ export default function App() {
                   onClick={() => handleSelectView(item.id)}
                   onKeyDown={(e) => handleNavKeyDown(e, idx)}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-3.5 py-2 text-sm font-medium rounded-md inline-flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-2 text-sm font-medium rounded-md inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-slate-100 text-slate-900'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -224,7 +237,7 @@ export default function App() {
           <a
             href="/api/reports/intelligence?state=ALL&format=pdf"
             download
-            aria-label="Download All-India forecast report as PDF"
+            aria-label="Download All-India cybercrime forecast report as PDF"
             className="px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -268,8 +281,18 @@ export default function App() {
         className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 focus:outline-none"
       >
         <WorkspaceErrorBoundary>
+          {activeView === 'citizen' && (
+            <CitizenSafetyWorkspace
+              onDispatchAlert={handleOpenAlertDispatch}
+              onOpenForecast={() => handleSelectView('predict')}
+            />
+          )}
+
           {activeView === 'predict' && (
-            <PredictorWorkspace onDispatchAlert={handleOpenAlertDispatch} />
+            <PredictorWorkspace
+              onDispatchAlert={handleOpenAlertDispatch}
+              onAutoAlertDispatched={() => setNewAlertCount((c) => c + 1)}
+            />
           )}
 
           {activeView === 'alerts' && (
@@ -280,15 +303,20 @@ export default function App() {
             />
           )}
 
-          {(activeView === 'map' || activeView === 'reports') && bundleLoading && (
-            <div className="space-y-6" role="status" aria-busy="true" aria-label="Loading dashboard view">
+          {(activeView === 'map' || activeView === 'mllab') && bundleLoading && (
+            <div
+              className="space-y-6"
+              role="status"
+              aria-busy="true"
+              aria-label="Loading dashboard view"
+            >
               <span className="sr-only">Loading dashboard data...</span>
               <div className="h-24 bg-white border border-slate-200 rounded-lg animate-pulse" />
               <div className="h-[520px] bg-white border border-slate-200 rounded-lg animate-pulse" />
             </div>
           )}
 
-          {(activeView === 'map' || activeView === 'reports') && !bundleLoading && bundleError && (
+          {(activeView === 'map' || activeView === 'mllab') && !bundleLoading && bundleError && (
             <div role="alert" className="bg-white border border-red-200 rounded-lg p-6 space-y-3">
               <h2 className="text-base font-semibold text-red-800">Unable to load view</h2>
               <p className="text-sm text-slate-600">{bundleError}</p>
@@ -311,7 +339,7 @@ export default function App() {
             />
           )}
 
-          {activeView === 'reports' && bundle && <IntelligenceReportStudio bundle={bundle} />}
+          {activeView === 'mllab' && bundle && <MlLabWorkspace bundle={bundle} />}
         </WorkspaceErrorBoundary>
       </main>
 
@@ -319,9 +347,9 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-4 px-4 sm:px-6 lg:px-8 no-print">
         <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>
-            District-level statistical estimates for decision support only. No personal data is collected.
+            Decision-support risk estimates &amp; 1930 recovery tools. Zero personal data is stored.
           </span>
-          <span>40 Supported Districts · 10 States</span>
+          <span>National Cyber Crime Helpline: 1930 · cybercrime.gov.in</span>
         </div>
       </footer>
     </div>

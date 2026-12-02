@@ -44,6 +44,7 @@ export interface PredictRequestPayload {
 }
 
 export interface PredictResponse {
+  engine?: string;
   inputSummary: {
     state: string;
     district: string;

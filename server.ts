@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,11 +6,26 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { generateIntelligenceReportPdf } from './src/server/pdfGenerator.ts';
 import {
   buildAlertRecord,
+  STATUS_LABELS,
   type AlertRecipient,
   type AlertRecord,
   type AlertStatus,
   type DeliveryChannel,
+  type EvidenceCategory,
+  type EvidenceEntry,
+  type OfficerRole,
 } from './src/lib/alertsModel.ts';
+import {
+  CITIZEN_CHANNELS,
+  CITIZEN_SCAM_PATTERNS,
+  RED_FLAG_OPTIONS,
+  evaluateCitizenRisk,
+  type CitizenChannel,
+  type CitizenMode,
+  type CitizenScamPattern,
+  type CitizenTimeBucket,
+  type RedFlagId,
+} from './src/lib/citizenRiskEngine.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +43,64 @@ const PROCESSED_WITHDRAWALS_PATH = path.resolve(
   'processed',
   'processed_events_withdrawal.csv'
 );
+const PYTHON_CITIZEN_MODEL = path.resolve(PROJECT_ROOT, 'src', 'models', 'citizen_fraud_risk.py');
+const PYTHON_FORECAST_MODEL = path.resolve(
+  PROJECT_ROOT,
+  'src',
+  'models',
+  'realtime_district_forecast.py'
+);
+const PYTHON_CSV_TRAINER = path.resolve(PROJECT_ROOT, 'src', 'models', 'realtime_csv_trainer.py');
+
+function runPythonModel<T>(scriptPath: string, payload: unknown, timeoutMs = 10000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('python3', [scriptPath], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        child.kill('SIGKILL');
+        reject(new Error('Python ML execution timed out.'));
+      }
+    }, timeoutMs);
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+    child.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (code !== 0) {
+        reject(new Error(stderr.trim() || `Python ML script exited with code ${code}.`));
+        return;
+      }
+      try {
+        resolve(JSON.parse(stdout) as T);
+      } catch (err) {
+        reject(new Error(`Invalid JSON output from Python ML script: ${String(err)}`));
+      }
+    });
+
+    child.stdin.write(JSON.stringify(payload));
+    child.stdin.end();
+  });
+}
 
 const DISTRICT_ID_RE = /^IND_DIST_\d{3}$/;
 const SAFE_PNG_RE = /^[a-zA-Z0-9._-]+\.png$/;
@@ -1643,7 +1717,7 @@ async function createServer() {
     });
   });
 
-  app.post('/api/predict', (req: Request, res: Response) => {
+  app.post('/api/predict', async (req: Request, res: Response) => {
     const body = req.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       res.status(400).json({ error: 'Request body must be a JSON object.' });
@@ -1732,187 +1806,8 @@ async function createServer() {
       return;
     }
 
-    const parsedDate = rawDate ? new Date(`${rawDate}T12:00:00Z`) : new Date('2026-01-01T12:00:00Z');
-    const dayOfWeek = Number.isNaN(parsedDate.getTime()) ? 4 : parsedDate.getUTCDay();
-    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-
-    const scopedAreas =
-      stateCheck.value === 'ALL'
-        ? data.areas
-        : data.areas.filter((a) => a.state === stateCheck.value);
-
-    const logInputAmount = Math.log1p(rawAmount);
-    const conformal80Half = 3.72;
-    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-    const logit = (p: number) => Math.log(clamp(p, 0.005, 0.995) / (1 - clamp(p, 0.005, 0.995)));
-    const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
-
-    const scored = scopedAreas.map((area) => {
-      const profile = idx.byDistrictName.get(area.geographic_name);
-      const total = Math.max(profile?.totalEvents ?? 1, 1);
-
-      let logLift = 0;
-      let affinityParts = 0;
-      let affinityScoreSum = 0;
-      const reasons: string[] = [];
-
-      // 1. Bank exposure affinity
-      if (bankName !== 'ANY' && profile) {
-        const localShare = (profile.bankCounts[bankName] ?? 0) / total;
-        const globalShare = Math.max(idx.globalBankShares[bankName] ?? 0.05, 0.01);
-        const ratio = (localShare + 0.01) / (globalShare + 0.01);
-        logLift += clamp(Math.log(ratio) * 0.45, -0.35, 0.45);
-        affinityParts += 1;
-        affinityScoreSum += clamp(0.5 + (ratio - 1) * 0.35, 0.15, 0.98);
-        if (localShare >= globalShare * 0.95) {
-          reasons.push(
-            `${bankName} accounts for ${(localShare * 100).toFixed(1)}% of recorded withdrawals in ${area.geographic_name}.`
-          );
-        }
-      }
-
-      // 2. Withdrawal channel affinity
-      if (channel !== 'ANY' && profile) {
-        const localShare = (profile.channelCounts[channel] ?? 0) / total;
-        const globalShare = Math.max(idx.globalChannelShares[channel] ?? 0.2, 0.02);
-        const ratio = (localShare + 0.02) / (globalShare + 0.02);
-        logLift += clamp(Math.log(ratio) * 0.42, -0.3, 0.4);
-        affinityParts += 1;
-        affinityScoreSum += clamp(0.5 + (ratio - 1) * 0.4, 0.15, 0.98);
-        if (area.observed_dominant_channel === channel || localShare >= globalShare) {
-          reasons.push(
-            `${channel} is a frequent cash-out channel here (${(localShare * 100).toFixed(0)}% of local incidents).`
-          );
-        }
-      }
-
-      // 3. Fraud category affinity
-      if (fraudType !== 'ANY' && profile) {
-        const localShare = (profile.fraudTypeCounts[fraudType] ?? 0) / total;
-        const globalShare = Math.max(idx.globalFraudTypeShares[fraudType] ?? 0.12, 0.02);
-        const ratio = (localShare + 0.015) / (globalShare + 0.015);
-        logLift += clamp(Math.log(ratio) * 0.35, -0.25, 0.35);
-        affinityParts += 1;
-        affinityScoreSum += clamp(0.5 + (ratio - 1) * 0.35, 0.15, 0.98);
-        if (localShare >= globalShare) {
-          reasons.push(
-            `${fraudType} represents ${(localShare * 100).toFixed(1)}% of historical cases in this district.`
-          );
-        }
-      }
-
-      // 4. Time-of-day alignment
-      if (profile) {
-        const localTimeShare = (profile.timeCounts[timeOfDay] ?? 0) / total;
-        const globalTimeShare = Math.max(idx.globalTimeShares[timeOfDay] ?? 0.25, 0.05);
-        const ratio = (localTimeShare + 0.02) / (globalTimeShare + 0.02);
-        logLift += clamp(Math.log(ratio) * 0.28, -0.2, 0.25);
-        affinityParts += 1;
-        affinityScoreSum += clamp(0.5 + (ratio - 1) * 0.45, 0.2, 0.95);
-        if (localTimeShare >= globalTimeShare * 1.02) {
-          reasons.push(
-            `${timeOfDay.charAt(0).toUpperCase() + timeOfDay.slice(1)} timing matches ${(localTimeShare * 100).toFixed(0)}% of local withdrawal activity.`
-          );
-        }
-      }
-
-      // 5. Transaction amount proximity (in log-INR space)
-      const localLogMean = profile?.logAmountMean ?? Math.log1p(area.observed_median_amount_inr);
-      const localLogStd = Math.max(profile?.logAmountStd ?? 0.85, 0.45);
-      const zDist = Math.abs(logInputAmount - localLogMean) / localLogStd;
-      const amountSim = Math.exp(-0.35 * zDist * zDist);
-      const highAmountLift = rawAmount >= 100_000 ? 0.12 : rawAmount >= 40_000 ? 0.05 : -0.03;
-      const weekendLift = isWeekend ? 0.04 : 0;
-      logLift += (amountSim - 0.65) * 0.32 + highAmountLift + weekendLift;
-      affinityParts += 1;
-      affinityScoreSum += amountSim;
-
-      if (amountSim >= 0.72) {
-        reasons.push(
-          `Transaction amount aligns closely with the local median (₹${Math.round(area.observed_median_amount_inr).toLocaleString('en-IN')}).`
-        );
-      }
-
-      // Always include a grounded recent-activity context reason if needed
-      if (reasons.length < 3) {
-        reasons.push(
-          area.predicted_probability >= 0.42
-            ? `Sustained high recent volume averaging ${area.observed_recent_4w_weekly_avg.toFixed(1)} withdrawals per week.`
-            : `Steady baseline volume averaging ${area.observed_recent_4w_weekly_avg.toFixed(1)} withdrawals per week.`
-        );
-      }
-
-      const estimatedProbability = Number(
-        clamp(sigmoid(logit(area.predicted_probability) + clamp(logLift, -0.55, 0.65)), 0.01, 0.985).toFixed(4)
-      );
-      const countMultiplier = clamp(1 + logLift * 0.16, 0.86, 1.18);
-      const expected7dCount = Number(Math.max(0.5, area.predicted_event_count * countMultiplier).toFixed(1));
-      const range80Low = Number(Math.max(0, expected7dCount - conformal80Half).toFixed(1));
-      const range80High = Number((expected7dCount + conformal80Half).toFixed(1));
-
-      const rawAffinity = affinityParts > 0 ? affinityScoreSum / affinityParts : 0.6;
-      const matchStrengthPct = Math.round(
-        clamp((rawAffinity * 0.45 + estimatedProbability * 0.55) * 100, 12, 97)
-      );
-
-      const activityStatus =
-        estimatedProbability >= area.decision_threshold
-          ? 'High Activity'
-          : estimatedProbability >= area.decision_threshold - 0.1
-          ? 'Moderate Watch'
-          : 'Normal Activity';
-
-      const combinedOrderScore =
-        estimatedProbability * 0.62 +
-        rawAffinity * 0.23 +
-        Math.min(1, expected7dCount / 22) * 0.15;
-
-      return {
-        geographicId: area.geographic_id,
-        district: area.geographic_name,
-        state: area.state,
-        latitude: area.latitude,
-        longitude: area.longitude,
-        estimatedProbability,
-        decisionThreshold: area.decision_threshold,
-        isHighActivity: estimatedProbability >= area.decision_threshold,
-        activityStatus,
-        expected7dCount,
-        expectedRange80: [range80Low, range80High] as [number, number],
-        recentWeeklyAvg: Number(area.observed_recent_4w_weekly_avg.toFixed(1)),
-        matchStrengthPct,
-        topBank: area.top_bank_name,
-        dominantChannel: area.observed_dominant_channel,
-        medianAmountInr: Math.round(area.observed_median_amount_inr),
-        reasons: reasons.slice(0, 3),
-        _orderScore: combinedOrderScore,
-      };
-    });
-
-    scored.sort((a, b) => b._orderScore - a._orderScore);
-
-    const ranked = scored.map((item, index) => {
-      const { _orderScore: _unused, ...clean } = item;
-      return {
-        rank: index + 1,
-        ...clean,
-      };
-    });
-
-    let primaryResult = ranked[0];
-    let topLocations = ranked.slice(0, 6);
-
-    if (selectedDistrictId) {
-      const focused = ranked.find((r) => r.geographicId === selectedDistrictId);
-      if (focused) {
-        primaryResult = focused;
-        const others = ranked.filter((r) => r.geographicId !== selectedDistrictId).slice(0, 5);
-        topLocations = [focused, ...others];
-      }
-    }
-
-    res.json({
-      inputSummary: {
+    try {
+      const pythonForecast = await runPythonModel<Record<string, unknown>>(PYTHON_FORECAST_MODEL, {
         state: stateCheck.value,
         district: selectedDistrictId ?? 'AUTO',
         amountInr: rawAmount,
@@ -1921,11 +1816,13 @@ async function createServer() {
         fraudType,
         timeOfDay,
         incidentDate: rawDate || '2026-01-01',
-      },
-      primaryResult,
-      topLocations,
-      totalEvaluated: ranked.length,
-    });
+      });
+      res.json(pythonForecast);
+    } catch (err) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Python forecast model execution failed.',
+      });
+    }
   });
 
   // In-memory LEA Alert & Notification Queue seeded from verified Phase 6 high-activity districts
@@ -2092,13 +1989,318 @@ async function createServer() {
       return;
     }
 
+    const ALLOWED_OFFICER_ROLES = new Set<OfficerRole>([
+      'I4C_DESK',
+      'STATE_LEA',
+      'BANK_NODAL_DESK',
+    ]);
+    const officerRole: OfficerRole =
+      typeof body.officerRole === 'string' && ALLOWED_OFFICER_ROLES.has(body.officerRole as OfficerRole)
+        ? (body.officerRole as OfficerRole)
+        : 'I4C_DESK';
+
     found.status = status as AlertStatus;
     found.updatedAt = new Date().toISOString();
     if (typeof body.notes === 'string') {
       found.notes = body.notes.trim().slice(0, 500);
     }
 
+    const statusCategory: EvidenceCategory =
+      status === 'BANK_NOTIFIED'
+        ? 'BANK_NODAL'
+        : status === 'TEAM_DISPATCHED'
+          ? 'PATROL_LOG'
+          : 'NCRP_ACK';
+    found.evidenceLog.unshift({
+      id: `EV-${found.id.slice(-4)}-${String(found.evidenceLog.length + 1).padStart(2, '0')}`,
+      timestampUtc: found.updatedAt,
+      officerRole,
+      category: statusCategory,
+      referenceCode: found.caseReference,
+      summary: `Triage status updated to ${STATUS_LABELS[found.status]}${
+        typeof body.notes === 'string' && body.notes.trim() ? ` — ${body.notes.trim().slice(0, 220)}` : '.'
+      }`,
+    });
+
     res.json({ alert: found });
+  });
+
+  const ALLOWED_EVIDENCE_CATEGORIES = new Set<EvidenceCategory>([
+    'NCRP_ACK',
+    'CFCFRMS_LIEN',
+    'ATM_CLUSTER',
+    'PATROL_LOG',
+    'BANK_NODAL',
+  ]);
+  const ALLOWED_EVIDENCE_ROLES = new Set<OfficerRole>([
+    'I4C_DESK',
+    'STATE_LEA',
+    'BANK_NODAL_DESK',
+  ]);
+
+  app.post('/api/alerts/:id/evidence', (req: Request, res: Response) => {
+    const alertId = String(req.params.id ?? '').trim();
+    if (!ALERT_ID_RE.test(alertId)) {
+      res.status(400).json({ error: 'Invalid alert ID format.' });
+      return;
+    }
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      res.status(400).json({ error: 'Request body must be a JSON object.' });
+      return;
+    }
+    const found = alertsStore.find((a) => a.id === alertId);
+    if (!found) {
+      res.status(404).json({ error: 'Alert record not found.' });
+      return;
+    }
+
+    const category = typeof body.category === 'string' ? body.category.trim() : '';
+    if (!ALLOWED_EVIDENCE_CATEGORIES.has(category as EvidenceCategory)) {
+      res.status(400).json({ error: 'Unsupported evidence category.' });
+      return;
+    }
+
+    const officerRole =
+      typeof body.officerRole === 'string' && ALLOWED_EVIDENCE_ROLES.has(body.officerRole as OfficerRole)
+        ? (body.officerRole as OfficerRole)
+        : 'STATE_LEA';
+
+    const referenceCode =
+      typeof body.referenceCode === 'string' && body.referenceCode.trim()
+        ? body.referenceCode.trim().slice(0, 64)
+        : found.caseReference;
+
+    const summary = typeof body.summary === 'string' ? body.summary.trim().slice(0, 400) : '';
+    if (summary.length < 5) {
+      res.status(400).json({ error: 'Evidence summary must be at least 5 characters.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const entry: EvidenceEntry = {
+      id: `EV-${found.id.slice(-4)}-${String(found.evidenceLog.length + 1).padStart(2, '0')}`,
+      timestampUtc: now,
+      officerRole,
+      category: category as EvidenceCategory,
+      referenceCode,
+      summary,
+    };
+
+    found.evidenceLog.unshift(entry);
+    found.updatedAt = now;
+    res.status(201).json({ alert: found, entry });
+  });
+
+  // Real-time Citizen Scam & Transaction Risk Checker + 1930 Golden-Hour Recovery API
+  const ALLOWED_CITIZEN_CHANNELS = new Set<string>(CITIZEN_CHANNELS);
+  const ALLOWED_CITIZEN_PATTERNS = new Set<string>(CITIZEN_SCAM_PATTERNS);
+  const ALLOWED_RED_FLAGS = new Set<string>(RED_FLAG_OPTIONS.map((r) => r.id));
+
+  app.post('/api/citizen/assess', async (req: Request, res: Response) => {
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      res.status(400).json({ error: 'Request body must be a JSON object.' });
+      return;
+    }
+
+    const mode: CitizenMode =
+      body.mode === 'already_sent' || body.mode === 'before_payment'
+        ? body.mode
+        : 'before_payment';
+
+    const state =
+      typeof body.state === 'string' && body.state.trim()
+        ? body.state.trim().slice(0, 60)
+        : 'Maharashtra';
+
+    const rawAmount = Number(body.amountInr);
+    if (!Number.isFinite(rawAmount) || rawAmount < 100 || rawAmount > 100_000_000) {
+      res.status(400).json({ error: 'amountInr must be between 100 and 100,000,000.' });
+      return;
+    }
+
+    const channel: CitizenChannel =
+      typeof body.channel === 'string' && ALLOWED_CITIZEN_CHANNELS.has(body.channel)
+        ? (body.channel as CitizenChannel)
+        : 'UPI / QR';
+
+    const scamPattern: CitizenScamPattern =
+      typeof body.scamPattern === 'string' && ALLOWED_CITIZEN_PATTERNS.has(body.scamPattern)
+        ? (body.scamPattern as CitizenScamPattern)
+        : 'Unknown Caller / Impersonation';
+
+    const timeOfDay: CitizenTimeBucket =
+      typeof body.timeOfDay === 'string' && ALLOWED_TIME_BUCKETS.has(body.timeOfDay)
+        ? (body.timeOfDay as CitizenTimeBucket)
+        : 'evening';
+
+    const minutesSinceTransfer =
+      body.minutesSinceTransfer === undefined || body.minutesSinceTransfer === null
+        ? 15
+        : Number(body.minutesSinceTransfer);
+    if (!Number.isFinite(minutesSinceTransfer) || minutesSinceTransfer < 0 || minutesSinceTransfer > 43200) {
+      res.status(400).json({ error: 'minutesSinceTransfer must be between 0 and 43,200.' });
+      return;
+    }
+
+    const rawFlags: unknown[] = Array.isArray(body.redFlags) ? body.redFlags : [];
+    const redFlags = rawFlags.filter(
+      (f): f is RedFlagId => typeof f === 'string' && ALLOWED_RED_FLAGS.has(f)
+    );
+
+    const payload = {
+      mode,
+      state,
+      amountInr: rawAmount,
+      channel,
+      scamPattern,
+      timeOfDay,
+      minutesSinceTransfer,
+      redFlags,
+    };
+
+    let assessment: Record<string, unknown>;
+    try {
+      assessment = await runPythonModel<Record<string, unknown>>(PYTHON_CITIZEN_MODEL, payload);
+    } catch {
+      assessment = evaluateCitizenRisk(payload) as unknown as Record<string, unknown>;
+    }
+
+    const data = loadDashboardData();
+    const stateAreas = data.areas
+      .filter((a) => a.state.toLowerCase() === state.toLowerCase())
+      .sort((a, b) => b.predicted_probability - a.predicted_probability);
+    const matchedHotspot = stateAreas[0] ?? data.areas[0] ?? null;
+
+    res.json({
+      assessment,
+      regionalHotspot: matchedHotspot
+        ? {
+            geographicId: matchedHotspot.geographic_id,
+            district: matchedHotspot.geographic_name,
+            state: matchedHotspot.state,
+            predictedProbability: matchedHotspot.predicted_probability,
+            expected7dCount: matchedHotspot.predicted_event_count,
+            topBank: matchedHotspot.top_bank_name,
+            dominantChannel: matchedHotspot.observed_dominant_channel,
+            stateCovered: stateAreas.length > 0,
+          }
+        : null,
+    });
+  });
+
+  // Live Python 3 Supervised ML CSV Trainer endpoint
+  app.post('/api/ml/train-csv', express.json({ limit: '4mb' }), async (req: Request, res: Response) => {
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      res.status(400).json({ error: 'Request body must be a JSON object.' });
+      return;
+    }
+    const csvText = typeof body.csvText === 'string' ? body.csvText : '';
+    if (!csvText.trim() || csvText.length > 3_500_000) {
+      res.status(400).json({ error: 'csvText must be non-empty and under 3.5 MB.' });
+      return;
+    }
+    const targetColumn = typeof body.targetColumn === 'string' ? body.targetColumn.trim() : '';
+    const featureColumns = Array.isArray(body.featureColumns)
+      ? body.featureColumns.filter((f: unknown): f is string => typeof f === 'string' && f.trim().length > 0)
+      : [];
+    if (!targetColumn || featureColumns.length === 0) {
+      res.status(400).json({ error: 'targetColumn and non-empty featureColumns are required.' });
+      return;
+    }
+    const taskType = body.taskType === 'classification' ? 'classification' : 'regression';
+    const splitStrategy = body.splitStrategy === 'sequential' ? 'sequential' : 'shuffled';
+    const fileName =
+      typeof body.fileName === 'string' && body.fileName.trim()
+        ? body.fileName.trim().slice(0, 120)
+        : 'uploaded.csv';
+
+    try {
+      const report = await runPythonModel<Record<string, unknown>>(
+        PYTHON_CSV_TRAINER,
+        {
+          csvText,
+          fileName,
+          targetColumn,
+          featureColumns,
+          taskType,
+          splitStrategy,
+          trainRatio: 0.75,
+        },
+        15000
+      );
+      res.json(report);
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Python CSV supervised training failed.',
+      });
+    }
+  });
+
+  // Real-time Held-Out Event Stream Replay (anonymized late-2025 test-partition events)
+  interface StreamEventItem {
+    eventId: string;
+    eventTimestamp: string;
+    state: string;
+    district: string;
+    amountInr: number;
+    bankName: string;
+    channel: string;
+    fraudType: string;
+    timeOfDay: CitizenTimeBucket;
+    incidentDate: string;
+  }
+
+  let cachedStreamEvents: StreamEventItem[] | null = null;
+
+  function loadHeldOutStreamEvents(): StreamEventItem[] {
+    if (cachedStreamEvents) return cachedStreamEvents;
+    const events: StreamEventItem[] = [];
+    if (fs.existsSync(PROCESSED_WITHDRAWALS_PATH)) {
+      const raw = fs.readFileSync(PROCESSED_WITHDRAWALS_PATH, 'utf8').trim();
+      const lines = raw.split(/\r?\n/);
+      if (lines.length > 2) {
+        const headers = parseCsvLine(lines[0]);
+        const idxMap = new Map<string, number>();
+        headers.forEach((h, i) => idxMap.set(h, i));
+        const startLine = Math.max(1, lines.length - 600);
+        const step = Math.max(1, Math.floor((lines.length - startLine) / 24));
+        for (let i = lines.length - 1; i >= startLine && events.length < 24; i -= step) {
+          const vals = parseCsvLine(lines[i]);
+          const ts = vals[idxMap.get('event_timestamp') ?? -1] ?? '2025-12-28 19:15:00';
+          const hourMatch = ts.match(/\s(\d{2}):/);
+          const hour = hourMatch ? Number(hourMatch[1]) : 19;
+          const timeOfDay: CitizenTimeBucket =
+            hour < 6 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+          const amt = Number(vals[idxMap.get('transaction_amount') ?? -1] ?? '45000');
+          events.push({
+            eventId: vals[idxMap.get('record_ref_id') ?? -1] || `EVT-${events.length + 1}`,
+            eventTimestamp: ts,
+            state: vals[idxMap.get('state') ?? -1] || 'Maharashtra',
+            district: vals[idxMap.get('district') ?? -1] || 'Mumbai Suburban',
+            amountInr: Number.isFinite(amt) && amt >= 100 ? Math.round(amt) : 45000,
+            bankName: vals[idxMap.get('bank_name') ?? -1] || 'SBI',
+            channel: vals[idxMap.get('withdrawal_channel') ?? -1] || 'ATM',
+            fraudType: vals[idxMap.get('fraud_typology') ?? -1] || 'UPI / QR Fraud',
+            timeOfDay,
+            incidentDate: ts.slice(0, 10) || '2025-12-28',
+          });
+        }
+      }
+    }
+    cachedStreamEvents = events;
+    return events;
+  }
+
+  app.get('/api/stream/events', (_req: Request, res: Response) => {
+    const events = loadHeldOutStreamEvents();
+    res.json({
+      source: 'Held-out test partition (Sep–Dec 2025, anonymized records, zero PII)',
+      count: events.length,
+      events,
+    });
   });
 
   // Catch-all for unknown /api/* routes so they return JSON 404 instead of SPA HTML

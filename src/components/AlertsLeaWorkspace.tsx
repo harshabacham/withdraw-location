@@ -11,7 +11,9 @@ import {
   Check,
   Copy,
   Download,
+  FileText,
   Loader2,
+  Plus,
   Send,
   ShieldAlert,
 } from 'lucide-react';
@@ -19,7 +21,9 @@ import verifiedData from '../data/verifiedPredictionData.json';
 import {
   buildAlertRecord,
   CHANNEL_LABELS,
+  EVIDENCE_CATEGORY_LABELS,
   getSeededHighRiskAlerts,
+  OFFICER_ROLE_LABELS,
   RECIPIENT_LABELS,
   STATUS_LABELS,
   type AlertDraftInput,
@@ -27,6 +31,9 @@ import {
   type AlertRecord,
   type AlertStatus,
   type DeliveryChannel,
+  type EvidenceCategory,
+  type EvidenceEntry,
+  type OfficerRole,
 } from '../lib/alertsModel';
 
 interface AlertsLeaWorkspaceProps {
@@ -37,6 +44,14 @@ interface AlertsLeaWorkspaceProps {
 
 const ALL_RECIPIENTS: AlertRecipient[] = ['LEA_LOCAL', 'BANK_NODAL', 'I4C_OFFICER'];
 const ALL_CHANNELS: DeliveryChannel[] = ['DASHBOARD', 'SMS', 'EMAIL', 'WEBHOOK'];
+const EVIDENCE_CATEGORIES: EvidenceCategory[] = [
+  'NCRP_ACK',
+  'CFCFRMS_LIEN',
+  'ATM_CLUSTER',
+  'PATROL_LOG',
+  'BANK_NODAL',
+];
+const OFFICER_ROLES: OfficerRole[] = ['I4C_DESK', 'STATE_LEA', 'BANK_NODAL_DESK'];
 const STATUS_FILTERS: Array<{ id: 'ALL' | AlertStatus; label: string }> = [
   { id: 'ALL', label: 'All' },
   { id: 'NEW', label: 'New' },
@@ -45,7 +60,7 @@ const STATUS_FILTERS: Array<{ id: 'ALL' | AlertStatus; label: string }> = [
   { id: 'RESOLVED', label: 'Resolved' },
 ];
 
-type PayloadTab = 'email' | 'sms' | 'webhook';
+type PayloadTab = 'email' | 'sms' | 'webhook' | 'evidence';
 
 function statusTextClass(status: AlertStatus): string {
   if (status === 'NEW') return 'text-red-700';
@@ -69,7 +84,13 @@ export function AlertsLeaWorkspace({
   const [selectedAlertId, setSelectedAlertId] = useState<string>(initialSeed[0]?.id ?? '');
   const [statusFilter, setStatusFilter] = useState<'ALL' | AlertStatus>('ALL');
   const [thresholdPct, setThresholdPct] = useState<number>(42);
-  const [payloadTab, setPayloadTab] = useState<PayloadTab>('email');
+  const [payloadTab, setPayloadTab] = useState<PayloadTab>('evidence');
+  const [officerRole, setOfficerRole] = useState<OfficerRole>('I4C_DESK');
+  const [evidenceCategory, setEvidenceCategory] = useState<EvidenceCategory>('CFCFRMS_LIEN');
+  const [evidenceRefCode, setEvidenceRefCode] = useState('');
+  const [evidenceSummary, setEvidenceSummary] = useState('');
+  const [savingEvidence, setSavingEvidence] = useState(false);
+  const [evidenceError, setEvidenceError] = useState<string | null>(null);
   const [copiedTab, setCopiedTab] = useState<PayloadTab | null>(null);
   const [dispatching, setDispatching] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -316,7 +337,7 @@ export function AlertsLeaWorkspace({
         method: 'PATCH',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus }),
+        body: JSON.stringify({ status: nextStatus, officerRole }),
       });
       const ct = res.headers.get('content-type') || '';
       if (res.ok && ct.includes('application/json')) {
@@ -327,20 +348,138 @@ export function AlertsLeaWorkspace({
       // Update locally if API unavailable
     }
 
+    const now = new Date().toISOString();
     setAlerts((prev) =>
-      prev.map((item) =>
-        item.id === alertId
-          ? updated ?? { ...item, status: nextStatus, updatedAt: new Date().toISOString() }
-          : item
-      )
+      prev.map((item) => {
+        if (item.id !== alertId) return item;
+        if (updated) return updated;
+        const auditEntry: EvidenceEntry = {
+          id: `EV-${item.id.slice(-4)}-${String((item.evidenceLog?.length ?? 0) + 1).padStart(2, '0')}`,
+          timestampUtc: now,
+          officerRole,
+          category:
+            nextStatus === 'BANK_NOTIFIED'
+              ? 'BANK_NODAL'
+              : nextStatus === 'TEAM_DISPATCHED'
+                ? 'PATROL_LOG'
+                : 'NCRP_ACK',
+          referenceCode: item.caseReference,
+          summary: `Triage status updated to ${STATUS_LABELS[nextStatus]}.`,
+        };
+        return {
+          ...item,
+          status: nextStatus,
+          updatedAt: now,
+          evidenceLog: [auditEntry, ...(item.evidenceLog ?? [])],
+        };
+      })
     );
     setUpdatingStatus(false);
     setAnnouncement(`Alert ${alertId} marked as ${STATUS_LABELS[nextStatus]}.`);
   };
 
+  const handleAddEvidence = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!activeAlert) return;
+    const cleanSummary = evidenceSummary.trim();
+    if (cleanSummary.length < 5) {
+      setEvidenceError('Enter at least 5 characters of non-PII operational evidence or lien details.');
+      return;
+    }
+
+    setEvidenceError(null);
+    setSavingEvidence(true);
+
+    const payload = {
+      category: evidenceCategory,
+      officerRole,
+      referenceCode: evidenceRefCode.trim() || activeAlert.caseReference,
+      summary: cleanSummary,
+    };
+
+    let updated: AlertRecord | null = null;
+    try {
+      const res = await fetch(`/api/alerts/${encodeURIComponent(activeAlert.id)}/evidence`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const json = (await res.json()) as { alert?: AlertRecord };
+        if (json.alert) updated = json.alert;
+      }
+    } catch {
+      // Seamless local fallback below
+    }
+
+    const now = new Date().toISOString();
+    setAlerts((prev) =>
+      prev.map((item) => {
+        if (item.id !== activeAlert.id) return item;
+        if (updated) return updated;
+        const entry: EvidenceEntry = {
+          id: `EV-${item.id.slice(-4)}-${String((item.evidenceLog?.length ?? 0) + 1).padStart(2, '0')}`,
+          timestampUtc: now,
+          officerRole,
+          category: evidenceCategory,
+          referenceCode: payload.referenceCode,
+          summary: cleanSummary,
+        };
+        return { ...item, updatedAt: now, evidenceLog: [entry, ...(item.evidenceLog ?? [])] };
+      })
+    );
+    setEvidenceRefCode('');
+    setEvidenceSummary('');
+    setSavingEvidence(false);
+    setAnnouncement(`Evidence log entry recorded for ${activeAlert.district}.`);
+  };
+
+  const handleDownloadEvidenceDossier = (alert: AlertRecord) => {
+    const dossier = {
+      schema: 'i4c_ncrp_evidence_dossier_v1',
+      exportedAtUtc: new Date().toISOString(),
+      exportedByDesk: OFFICER_ROLE_LABELS[officerRole],
+      piiIncluded: false,
+      alertSummary: {
+        id: alert.id,
+        caseReference: alert.caseReference,
+        district: alert.district,
+        state: alert.state,
+        status: alert.status,
+        highActivityProbability: alert.probability,
+        expected7dEvents: alert.expected7dCount,
+        bankName: alert.bankName,
+        channel: alert.channel,
+        fraudType: alert.fraudType,
+        amountInr: alert.amountInr,
+      },
+      evidenceChainOfCustody: alert.evidenceLog ?? [],
+      webhookPayload: alert.webhookPayload,
+    };
+    const blob = new Blob([JSON.stringify(dossier, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${alert.id}_evidence_dossier.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const getActivePayloadText = (alert: AlertRecord, tab: PayloadTab): string => {
     if (tab === 'sms') return alert.smsDraft;
     if (tab === 'webhook') return JSON.stringify(alert.webhookPayload, null, 2);
+    if (tab === 'evidence') {
+      return (alert.evidenceLog ?? [])
+        .map(
+          (ev) =>
+            `[${ev.timestampUtc}] ${OFFICER_ROLE_LABELS[ev.officerRole]} | ${EVIDENCE_CATEGORY_LABELS[ev.category]} (${ev.referenceCode}): ${ev.summary}`
+        )
+        .join('\n');
+    }
     return `Subject: ${alert.emailSubject}\n\n${alert.emailBody}`;
   };
 
@@ -427,35 +566,55 @@ export function AlertsLeaWorkspace({
         {announcement}
       </div>
 
-      {/* Header + Trigger Threshold Rule */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Header + Investigator Desk Context + Trigger Threshold Rule */}
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            LEA Triage &amp; Proactive Alert Center
+            Law Enforcement Interface &amp; Proactive Alert Center
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Dispatch location advisories to local police, bank nodal officers (CFCFRMS), and I4C desks, and track intervention status.
+            Secure investigator console for NCRP/I4C alerts, CFCFRMS bank holds, intelligence briefings, and non-PII case evidence logs.
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex items-center gap-3 self-start">
-          <label htmlFor="alert-threshold-select" className="text-xs font-medium text-slate-700 whitespace-nowrap">
-            Alert Trigger Rule
-          </label>
-          <select
-            id="alert-threshold-select"
-            value={thresholdPct}
-            onChange={(e) => setThresholdPct(Number(e.target.value))}
-            className="text-xs font-mono border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-900"
-          >
-            <option value={35}>P ≥ 35%</option>
-            <option value={42}>P ≥ 42% (Default)</option>
-            <option value={50}>P ≥ 50%</option>
-            <option value={60}>P ≥ 60%</option>
-          </select>
-          <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">
-            {qualifyingDistrictCount} districts qualify
-          </span>
+        <div className="flex flex-wrap items-center gap-3 self-start">
+          <div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center gap-2.5">
+            <label htmlFor="lea-officer-role" className="text-xs font-medium text-slate-700 whitespace-nowrap">
+              Active Desk
+            </label>
+            <select
+              id="lea-officer-role"
+              value={officerRole}
+              onChange={(e) => setOfficerRole(e.target.value as OfficerRole)}
+              className="text-xs font-medium border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-900"
+            >
+              {OFFICER_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {OFFICER_ROLE_LABELS[r]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2 flex items-center gap-2.5">
+            <label htmlFor="alert-threshold-select" className="text-xs font-medium text-slate-700 whitespace-nowrap">
+              Alert Trigger Rule
+            </label>
+            <select
+              id="alert-threshold-select"
+              value={thresholdPct}
+              onChange={(e) => setThresholdPct(Number(e.target.value))}
+              className="text-xs font-mono border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-900"
+            >
+              <option value={35}>P ≥ 35%</option>
+              <option value={42}>P ≥ 42% (Default)</option>
+              <option value={50}>P ≥ 50%</option>
+              <option value={60}>P ≥ 60%</option>
+            </select>
+            <span className="text-xs text-slate-600 tabular-nums whitespace-nowrap">
+              {qualifyingDistrictCount} districts
+            </span>
+          </div>
         </div>
       </div>
 
@@ -826,22 +985,47 @@ export function AlertsLeaWorkspace({
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDownloadActionBrief(activeAlert)}
-                  aria-label={`Download LEA action brief for ${activeAlert.district}`}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Action Brief (.txt)</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={`/api/reports/intelligence?state=${encodeURIComponent(activeAlert.state)}&format=pdf`}
+                    download
+                    aria-label={`Download ${activeAlert.state} intelligence PDF report`}
+                    className="px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>State PDF</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadEvidenceDossier(activeAlert)}
+                    aria-label={`Download evidence dossier JSON for ${activeAlert.district}`}
+                    className="px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Evidence (.json)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadActionBrief(activeAlert)}
+                    aria-label={`Download LEA action brief for ${activeAlert.district}`}
+                    className="px-2.5 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Brief (.txt)</span>
+                  </button>
+                </div>
               </div>
 
               {/* LEA Triage Workflow Actions */}
               <div className="space-y-2">
-                <span className="block text-xs font-semibold text-slate-800">
-                  Investigator Triage Action
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="block text-xs font-semibold text-slate-800">
+                    Investigator Triage Action
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    Audit stamp: {OFFICER_ROLE_LABELS[officerRole]}
+                  </span>
+                </div>
                 <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Update alert workflow status">
                   {(
                     [
@@ -871,16 +1055,17 @@ export function AlertsLeaWorkspace({
                 </div>
               </div>
 
-              {/* Notification Payload Tabs (Email / SMS / API Webhook) */}
+              {/* Evidence Documentation & Notification Payload Tabs */}
               <div className="space-y-3 pt-2 border-t border-slate-200">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div
                     role="group"
-                    aria-label="Notification channel payload format"
-                    className="flex items-center gap-1 p-1 bg-slate-100 rounded-md"
+                    aria-label="Evidence and notification channel tabs"
+                    className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md"
                   >
                     {(
                       [
+                        { id: 'evidence', label: `Evidence Log (${activeAlert.evidenceLog?.length ?? 0})` },
                         { id: 'email', label: 'Email / Case Brief' },
                         { id: 'sms', label: 'SMS Draft' },
                         { id: 'webhook', label: 'API Webhook JSON' },
@@ -913,7 +1098,7 @@ export function AlertsLeaWorkspace({
                   <button
                     type="button"
                     onClick={handleCopyPayload}
-                    aria-label={`Copy ${payloadTab} alert payload`}
+                    aria-label={`Copy ${payloadTab} content`}
                     className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     {copiedTab === payloadTab ? (
@@ -930,9 +1115,110 @@ export function AlertsLeaWorkspace({
                   </button>
                 </div>
 
-                <pre className="p-4 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-slate-800 whitespace-pre-wrap break-words max-h-[260px] overflow-auto">
-                  {getActivePayloadText(activeAlert, payloadTab)}
-                </pre>
+                {payloadTab === 'evidence' ? (
+                  <div className="space-y-4">
+                    <form
+                      onSubmit={handleAddEvidence}
+                      className="p-4 bg-slate-50 border border-slate-200 rounded-md space-y-3"
+                    >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label htmlFor="ev-category" className="block text-[11px] font-medium text-slate-700">
+                            Evidence / Action Category
+                          </label>
+                          <select
+                            id="ev-category"
+                            value={evidenceCategory}
+                            onChange={(e) => setEvidenceCategory(e.target.value as EvidenceCategory)}
+                            className="w-full text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-900"
+                          >
+                            {EVIDENCE_CATEGORIES.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {EVIDENCE_CATEGORY_LABELS[cat]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="space-y-1">
+                          <label htmlFor="ev-ref" className="block text-[11px] font-medium text-slate-700">
+                            Reference ID <span className="text-slate-500 font-normal">(NCRP / CFCFRMS / ATM ID)</span>
+                          </label>
+                          <input
+                            id="ev-ref"
+                            type="text"
+                            maxLength={64}
+                            value={evidenceRefCode}
+                            onChange={(e) => setEvidenceRefCode(e.target.value)}
+                            placeholder="e.g. CFCFRMS-LIEN-94821"
+                            className="w-full text-xs font-mono border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-900"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label htmlFor="ev-summary" className="block text-[11px] font-medium text-slate-700">
+                          Operational Evidence Note <span className="text-slate-500 font-normal">(No personal PII)</span>
+                        </label>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            id="ev-summary"
+                            type="text"
+                            maxLength={400}
+                            value={evidenceSummary}
+                            onChange={(e) => setEvidenceSummary(e.target.value)}
+                            placeholder="e.g. Bank nodal desk placed lien hold via CFCFRMS before ATM cash-out."
+                            className="flex-1 text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-900"
+                          />
+                          <button
+                            type="submit"
+                            disabled={savingEvidence}
+                            className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-60 rounded-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>{savingEvidence ? 'Logging...' : 'Log Evidence'}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {evidenceError && (
+                        <p role="alert" className="text-xs text-red-700">
+                          {evidenceError}
+                        </p>
+                      )}
+                    </form>
+
+                    <div className="divide-y divide-slate-200 border border-slate-200 rounded-md max-h-[240px] overflow-auto">
+                      {(activeAlert.evidenceLog ?? []).length === 0 ? (
+                        <p className="p-4 text-xs text-slate-500 text-center">
+                          No evidence records logged yet for this case.
+                        </p>
+                      ) : (
+                        (activeAlert.evidenceLog ?? []).map((ev) => (
+                          <div key={ev.id} className="p-3.5 text-xs space-y-1 bg-white">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-900">
+                                {EVIDENCE_CATEGORY_LABELS[ev.category]} ·{' '}
+                                <span className="font-mono font-normal text-blue-700">{ev.referenceCode}</span>
+                              </span>
+                              <span className="font-mono text-[11px] text-slate-500">
+                                {ev.timestampUtc.replace('T', ' ').slice(0, 19)} UTC
+                              </span>
+                            </div>
+                            <p className="text-slate-700 leading-relaxed">{ev.summary}</p>
+                            <p className="text-[11px] text-slate-500">
+                              Logged by: {OFFICER_ROLE_LABELS[ev.officerRole]} · Entry {ev.id}
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <pre className="p-4 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-slate-800 whitespace-pre-wrap break-words max-h-[260px] overflow-auto">
+                    {getActivePayloadText(activeAlert, payloadTab)}
+                  </pre>
+                )}
               </div>
             </section>
           )}

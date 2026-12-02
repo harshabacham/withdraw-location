@@ -1,6 +1,22 @@
 export type AlertRecipient = 'LEA_LOCAL' | 'BANK_NODAL' | 'I4C_OFFICER';
 export type DeliveryChannel = 'DASHBOARD' | 'SMS' | 'EMAIL' | 'WEBHOOK';
 export type AlertStatus = 'NEW' | 'BANK_NOTIFIED' | 'TEAM_DISPATCHED' | 'RESOLVED';
+export type OfficerRole = 'I4C_DESK' | 'STATE_LEA' | 'BANK_NODAL_DESK';
+export type EvidenceCategory =
+  | 'NCRP_ACK'
+  | 'CFCFRMS_LIEN'
+  | 'ATM_CLUSTER'
+  | 'PATROL_LOG'
+  | 'BANK_NODAL';
+
+export interface EvidenceEntry {
+  id: string;
+  timestampUtc: string;
+  officerRole: OfficerRole;
+  category: EvidenceCategory;
+  referenceCode: string;
+  summary: string;
+}
 
 export interface SeedAreaInput {
   geographic_id: string;
@@ -36,6 +52,7 @@ export interface AlertRecord {
   emailSubject: string;
   emailBody: string;
   webhookPayload: Record<string, unknown>;
+  evidenceLog: EvidenceEntry[];
 }
 
 export interface AlertDraftInput {
@@ -72,6 +89,20 @@ export const STATUS_LABELS: Record<AlertStatus, string> = {
   BANK_NOTIFIED: 'Bank Notified',
   TEAM_DISPATCHED: 'Team Dispatched',
   RESOLVED: 'Resolved',
+};
+
+export const OFFICER_ROLE_LABELS: Record<OfficerRole, string> = {
+  I4C_DESK: 'I4C Central Desk (MHA)',
+  STATE_LEA: 'State Cyber Police LEA',
+  BANK_NODAL_DESK: 'Bank Nodal Officer (CFCFRMS)',
+};
+
+export const EVIDENCE_CATEGORY_LABELS: Record<EvidenceCategory, string> = {
+  NCRP_ACK: 'NCRP Acknowledgement',
+  CFCFRMS_LIEN: 'CFCFRMS Fund-Hold / Lien',
+  ATM_CLUSTER: 'ATM / Branch Watchlist',
+  PATROL_LOG: 'Field Patrol Dispatch',
+  BANK_NODAL: 'Bank Nodal Confirmation',
 };
 
 export function buildAlertRecord(
@@ -160,6 +191,17 @@ export function buildAlertRecord(
     },
   };
 
+  const initialEvidence: EvidenceEntry[] = [
+    {
+      id: `EV-${id.slice(-4)}-01`,
+      timestampUtc: now,
+      officerRole: 'I4C_DESK',
+      category: 'NCRP_ACK',
+      referenceCode: caseRef,
+      summary: `Predictive hotspot advisory logged for ${input.district}, ${input.state} (P=${pct}%, ${input.channel || 'ATM'} / ${input.bankName || 'Any Bank'}).`,
+    },
+  ];
+
   return {
     id,
     createdAt: now,
@@ -182,6 +224,7 @@ export function buildAlertRecord(
     emailSubject,
     emailBody,
     webhookPayload,
+    evidenceLog: initialEvidence,
   };
 }
 
@@ -213,8 +256,28 @@ export function getSeededHighRiskAlerts(areas: SeedAreaInput[]): AlertRecord[] {
       `ALT-20260101-00${idx + 1}`,
       baseTime.toISOString()
     );
-    if (idx === 1) rec.status = 'BANK_NOTIFIED';
-    if (idx === 2) rec.status = 'TEAM_DISPATCHED';
+    if (idx === 1) {
+      rec.status = 'BANK_NOTIFIED';
+      rec.evidenceLog.unshift({
+        id: `EV-002-02`,
+        timestampUtc: new Date(baseTime.getTime() + 6 * 60_000).toISOString(),
+        officerRole: 'BANK_NODAL_DESK',
+        category: 'CFCFRMS_LIEN',
+        referenceCode: `CFCFRMS-HOLD-00${idx + 1}`,
+        summary: `Bank nodal desk acknowledged advisory for ${area.top_bank_name} rapid cash-out corridor in ${area.geographic_name}.`,
+      });
+    }
+    if (idx === 2) {
+      rec.status = 'TEAM_DISPATCHED';
+      rec.evidenceLog.unshift({
+        id: `EV-003-02`,
+        timestampUtc: new Date(baseTime.getTime() + 11 * 60_000).toISOString(),
+        officerRole: 'STATE_LEA',
+        category: 'PATROL_LOG',
+        referenceCode: `LEA-PATROL-00${idx + 1}`,
+        summary: `District cyber cell notified local ATM/branch cluster beat officers across ${area.geographic_name}.`,
+      });
+    }
     return rec;
   });
 }

@@ -271,6 +271,7 @@ test('GET /api/predict/options and POST /api/predict score user inputs and valid
   assert.ok(validJson.primaryResult.expected7dCount > 0);
   assert.ok(validJson.topLocations.length > 0);
   assert.ok(validJson.primaryResult.reasons.length > 0);
+  assert.ok(typeof validJson.engine === 'string' && validJson.engine.includes('Python'));
 
   const badAmount = await fetch(`${BASE_URL}/api/predict`, {
     method: 'POST',
@@ -342,6 +343,30 @@ test('GET /api/alerts, POST /api/alerts/dispatch, and PATCH /api/alerts/:id/stat
   const patchJson = await patchRes.json();
   assert.equal(patchJson.alert.status, 'BANK_NOTIFIED');
   assert.ok(patchJson.alert.notes.includes('lien hold'));
+  assert.ok(Array.isArray(patchJson.alert.evidenceLog) && patchJson.alert.evidenceLog.length >= 2);
+
+  // Append an investigator evidence entry via POST /api/alerts/:id/evidence
+  const evRes = await fetch(`${BASE_URL}/api/alerts/${encodeURIComponent(alert.id)}/evidence`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      category: 'CFCFRMS_LIEN',
+      officerRole: 'BANK_NODAL_DESK',
+      referenceCode: 'CFCFRMS-TEST-991',
+      summary: 'Bank nodal desk placed provisional lien hold before ATM cash-out.',
+    }),
+  });
+  assert.equal(evRes.status, 201);
+  const evJson = await evRes.json();
+  assert.equal(evJson.entry.referenceCode, 'CFCFRMS-TEST-991');
+  assert.equal(evJson.alert.evidenceLog[0].category, 'CFCFRMS_LIEN');
+
+  const badEvRes = await fetch(`${BASE_URL}/api/alerts/${encodeURIComponent(alert.id)}/evidence`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ category: 'INVALID', summary: 'x' }),
+  });
+  assert.equal(badEvRes.status, 400);
 
   // Reject invalid dispatch inputs
   const badGeo = await fetch(`${BASE_URL}/api/alerts/dispatch`, {
@@ -398,5 +423,151 @@ test('GET /api/alerts, POST /api/alerts/dispatch, and PATCH /api/alerts/:id/stat
   });
   assert.equal(missingAlert.status, 404);
 });
+
+test('POST /api/citizen/assess and GET /api/stream/events score real-time risk and replay held-out complaints', async () => {
+  const highRiskRes = await fetch(`${BASE_URL}/api/citizen/assess`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'already_sent',
+      state: 'Maharashtra',
+      amountInr: 120000,
+      channel: 'UPI / QR',
+      scamPattern: 'Digital Arrest / Police Threat',
+      timeOfDay: 'evening',
+      minutesSinceTransfer: 18,
+      redFlags: ['urgent_threat', 'shared_otp_pin'],
+    }),
+  });
+  assert.equal(highRiskRes.status, 200);
+  const highRiskJson = await highRiskRes.json();
+  assert.ok(highRiskJson.assessment.riskProbability >= 0.75);
+  assert.equal(highRiskJson.assessment.riskTier, 'Critical Fraud Risk');
+  assert.ok(highRiskJson.assessment.goldenHour);
+  assert.equal(highRiskJson.assessment.goldenHour.urgencyLevel, 'Critical');
+  assert.ok(highRiskJson.assessment.bankFreezeDraft.includes('1930'));
+  assert.ok(highRiskJson.regionalHotspot && highRiskJson.regionalHotspot.state === 'Maharashtra');
+  assert.ok(
+    typeof highRiskJson.assessment.engine === 'string' && highRiskJson.assessment.engine.includes('Python'),
+    `Expected Python engine, got: ${highRiskJson.assessment.engine}`
+  );
+
+  const lowRiskRes = await fetch(`${BASE_URL}/api/citizen/assess`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'before_payment',
+      state: 'Tamil Nadu',
+      amountInr: 2500,
+      channel: 'UPI / QR',
+      scamPattern: 'Normal Personal / Merchant Transfer',
+      timeOfDay: 'morning',
+      redFlags: [],
+    }),
+  });
+  assert.equal(lowRiskRes.status, 200);
+  const lowRiskJson = await lowRiskRes.json();
+  assert.ok(lowRiskJson.assessment.riskProbability < 0.28);
+  assert.equal(lowRiskJson.assessment.riskTier, 'Low Risk');
+  assert.equal(lowRiskJson.assessment.goldenHour, null);
+
+  const badAmount = await fetch(`${BASE_URL}/api/citizen/assess`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mode: 'before_payment',
+      state: 'Maharashtra',
+      amountInr: 10,
+      channel: 'UPI / QR',
+      scamPattern: 'Normal Personal / Merchant Transfer',
+      timeOfDay: 'morning',
+      redFlags: [],
+    }),
+  });
+  assert.equal(badAmount.status, 400);
+
+  const streamRes = await fetch(`${BASE_URL}/api/stream/events`);
+  assert.equal(streamRes.status, 200);
+  const streamJson = await streamRes.json();
+  assert.ok(Array.isArray(streamJson.events) && streamJson.events.length >= 10);
+  assert.ok(streamJson.events[0].eventId && streamJson.events[0].state && streamJson.events[0].amountInr >= 100);
+});
+
+test('POST /api/ml/train-csv trains real supervised models in Python 3 and strips summary rows', async () => {
+  const sampleCsv = [
+    'State/UT,2021,2022,2023,2024,2025',
+    'Maharashtra,5562,6583,8249,11200,13800',
+    'Karnataka,8136,12556,21889,24500,27100',
+    'Telangana,10303,15297,18236,19800,21400',
+    'Uttar Pradesh,8829,10117,10794,12400,14100',
+    'Gujarat,1536,1417,2102,3200,4100',
+    'Tamil Nadu,1076,2082,3400,4800,5900',
+    'Rajasthan,1504,1833,2456,3100,3900',
+    'Bihar,1413,1621,2100,2800,3500',
+    'Kerala,626,773,3295,4100,5200',
+    'Assam,4846,1733,2050,2400,2900',
+    'Odisha,2037,1983,2400,2900,3400',
+    'Madhya Pradesh,589,826,1150,1500,1900',
+    'West Bengal,513,401,620,890,1120',
+    'Haryana,622,681,980,1400,1850',
+    'Punjab,551,697,890,1200,1550',
+    'Delhi,356,685,950,1450,1980',
+    'Total (All India),48499,60281,81561,99540,115700',
+  ].join('\n');
+
+  const regRes = await fetch(`${BASE_URL}/api/ml/train-csv`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      csvText: sampleCsv,
+      fileName: 'ncrb_sample.csv',
+      targetColumn: '2025',
+      featureColumns: ['2021', '2022', '2023', '2024'],
+      taskType: 'regression',
+      splitStrategy: 'shuffled',
+      trainRatio: 0.75,
+    }),
+  });
+  assert.equal(regRes.status, 200);
+  const regJson = await regRes.json();
+  assert.ok(regJson.engine.includes('Python'));
+  assert.equal(regJson.totalValidRows, 16, 'Expected Total (All India) summary row to be stripped');
+  assert.equal(regJson.regressionModels.length, 3);
+  assert.ok(regJson.bestModelSummary);
+
+  const clsRes = await fetch(`${BASE_URL}/api/ml/train-csv`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      csvText: sampleCsv,
+      fileName: 'ncrb_sample.csv',
+      targetColumn: '2025',
+      featureColumns: ['2021', '2022', '2023', '2024'],
+      taskType: 'classification',
+      splitStrategy: 'shuffled',
+      trainRatio: 0.75,
+    }),
+  });
+  assert.equal(clsRes.status, 200);
+  const clsJson = await clsRes.json();
+  assert.ok(clsJson.engine.includes('Python'));
+  assert.equal(clsJson.totalValidRows, 16);
+  assert.equal(clsJson.classificationModels.length, 3);
+  assert.ok(clsJson.classificationModels[0].accuracy >= 0 && clsJson.classificationModels[0].accuracy <= 1);
+
+  const badReq = await fetch(`${BASE_URL}/api/ml/train-csv`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      csvText: 'a,b\n1,2',
+      targetColumn: 'b',
+      featureColumns: ['a'],
+      taskType: 'regression',
+    }),
+  });
+  assert.equal(badReq.status, 400);
+});
+
+
 
 

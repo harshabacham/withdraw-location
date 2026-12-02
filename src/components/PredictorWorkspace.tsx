@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import L from 'leaflet';
-import { Bell, Download, Loader2, MapPin, RotateCcw, Search } from 'lucide-react';
+import { Bell, Download, Loader2, MapPin, Pause, Play, RotateCcw, Search, SkipForward } from 'lucide-react';
 import type { AlertDraftInput } from '../lib/alertsModel';
 import {
   computeLocalForecast,
@@ -21,6 +21,35 @@ import {
 
 interface PredictorWorkspaceProps {
   onDispatchAlert?: (draft: AlertDraftInput) => void;
+  onAutoAlertDispatched?: () => void;
+}
+
+interface StreamComplaintEvent {
+  eventId: string;
+  eventTimestamp: string;
+  state: string;
+  district: string;
+  amountInr: number;
+  bankName: string;
+  channel: string;
+  fraudType: string;
+  timeOfDay: TimeBucket;
+  incidentDate: string;
+}
+
+interface LiveScoredEntry {
+  eventId: string;
+  state: string;
+  amountInr: number;
+  predictedDistrict: string;
+  predictedState: string;
+  probability: number;
+  geographicId: string;
+  expected7dCount: number;
+  channel: string;
+  bankName: string;
+  fraudType: string;
+  autoAlertId?: string;
 }
 
 const DEFAULT_FORM = {
@@ -59,7 +88,10 @@ function markerFillColor(status: PredictedLocation['activityStatus']): string {
   return '#2563eb';
 }
 
-export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps) {
+export function PredictorWorkspace({
+  onDispatchAlert,
+  onAutoAlertDispatched,
+}: PredictorWorkspaceProps) {
   const initialOptions = useMemo(() => getLocalPredictOptions(), []);
   const initialResult = useMemo(
     () =>
@@ -87,6 +119,11 @@ export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps)
   const [amountError, setAmountError] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [mapUnavailable, setMapUnavailable] = useState(false);
+  const [streamEvents, setStreamEvents] = useState<StreamComplaintEvent[]>([]);
+  const [streamRunning, setStreamRunning] = useState(false);
+  const [autoDispatchAlerts, setAutoDispatchAlerts] = useState(false);
+  const [streamCursor, setStreamCursor] = useState(0);
+  const [liveFeed, setLiveFeed] = useState<LiveScoredEntry[]>([]);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -197,6 +234,142 @@ export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps)
       cancelled = true;
     };
   }, []);
+
+  // Load anonymized held-out events for Real-Time Stream Demo
+  useEffect(() => {
+    let cancelled = false;
+    async function loadStream() {
+      try {
+        const res = await fetch('/api/stream/events', { credentials: 'same-origin' });
+        if (!res.ok) return;
+        const json = (await res.json()) as { events?: StreamComplaintEvent[] };
+        if (!cancelled && Array.isArray(json.events)) {
+          setStreamEvents(json.events);
+        }
+      } catch {
+        // Optional live demo feed
+      }
+    }
+    loadStream();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const applyStreamEvent = useCallback(
+    async (evt: StreamComplaintEvent) => {
+      const nextPayload = {
+        state: options.states.includes(evt.state) ? evt.state : 'ALL',
+        district: 'AUTO',
+        amountInr: String(evt.amountInr),
+        bankName: options.banks.includes(evt.bankName) ? evt.bankName : 'ANY',
+        channel: options.channels.includes(evt.channel) ? evt.channel : 'ANY',
+        fraudType: options.fraudTypes.includes(evt.fraudType) ? evt.fraudType : 'ANY',
+        timeOfDay: evt.timeOfDay,
+        incidentDate: evt.incidentDate || '2026-01-01',
+      };
+      setForm(nextPayload);
+
+      const reqBody = {
+        state: nextPayload.state,
+        district: nextPayload.district,
+        amountInr: evt.amountInr,
+        bankName: nextPayload.bankName,
+        channel: nextPayload.channel,
+        fraudType: nextPayload.fraudType,
+        timeOfDay: nextPayload.timeOfDay,
+        incidentDate: nextPayload.incidentDate,
+      };
+
+      let scoredNow: PredictResponse | null = null;
+      try {
+        const res = await fetch('/api/predict', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(reqBody),
+        });
+        if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+          const json = (await res.json()) as PredictResponse;
+          if (json?.primaryResult) scoredNow = json;
+        }
+      } catch {
+        // Fallback handled below
+      }
+      const resolved = scoredNow ?? computeLocalForecast(reqBody);
+      if (resolved.primaryResult) {
+        const p = resolved.primaryResult;
+        const resolvedChannel = nextPayload.channel !== 'ANY' ? nextPayload.channel : p.dominantChannel;
+        const resolvedBank = nextPayload.bankName !== 'ANY' ? nextPayload.bankName : p.topBank;
+        const resolvedFraud = nextPayload.fraudType !== 'ANY' ? nextPayload.fraudType : 'UPI / QR Fraud';
+
+        let autoAlertId: string | undefined;
+        if (autoDispatchAlerts && p.estimatedProbability >= 0.42) {
+          try {
+            const alertRes = await fetch('/api/alerts/dispatch', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                geographicId: p.geographicId,
+                probability: p.estimatedProbability,
+                expected7dCount: p.expected7dCount,
+                bankName: resolvedBank,
+                channel: resolvedChannel,
+                fraudType: resolvedFraud,
+                amountInr: evt.amountInr,
+                caseReference: evt.eventId,
+                recipients: ['LEA_LOCAL', 'BANK_NODAL', 'I4C_OFFICER'],
+                deliveryChannels: ['DASHBOARD', 'WEBHOOK'],
+                notes: `Auto-triggered from live NCRP complaint stream (${evt.eventId}) exceeding 42% hotspot threshold.`,
+              }),
+            });
+            if (alertRes.ok) {
+              const alertJson = (await alertRes.json()) as { alert?: { id: string } };
+              autoAlertId = alertJson.alert?.id;
+              onAutoAlertDispatched?.();
+            }
+          } catch {
+            // Keep stream resilient
+          }
+        }
+
+        setLiveFeed((prev) => [
+          {
+            eventId: evt.eventId,
+            state: evt.state,
+            amountInr: evt.amountInr,
+            predictedDistrict: p.district,
+            predictedState: p.state,
+            probability: p.estimatedProbability,
+            geographicId: p.geographicId,
+            expected7dCount: p.expected7dCount,
+            channel: resolvedChannel,
+            bankName: resolvedBank,
+            fraudType: resolvedFraud,
+            autoAlertId,
+          },
+          ...prev.slice(0, 4),
+        ]);
+      }
+    },
+    [options, autoDispatchAlerts, onAutoAlertDispatched]
+  );
+
+  const handleStepStream = useCallback(() => {
+    if (streamEvents.length === 0) return;
+    const evt = streamEvents[streamCursor % streamEvents.length];
+    applyStreamEvent(evt);
+    setStreamCursor((c) => (c + 1) % streamEvents.length);
+  }, [streamEvents, streamCursor, applyStreamEvent]);
+
+  useEffect(() => {
+    if (!streamRunning || streamEvents.length === 0) return;
+    const timer = window.setInterval(() => {
+      handleStepStream();
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [streamRunning, streamEvents.length, handleStepStream]);
 
   // Auto-update forecast smoothly whenever inputs change
   useEffect(() => {
@@ -434,17 +607,166 @@ export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps)
         {announcement}
       </div>
 
-      {/* Crisp Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      {/* Crisp Page Header with Real-Time Stream Replay Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Forecast Cash-Withdrawal Locations
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Enter complaint metadata to estimate likely withdrawal districts, high-activity probability, and expected 7-day volume.
+            Enter complaint metadata or run the live held-out complaint stream to score withdrawal districts, high-activity probability, and 7-day volume in real time.
           </p>
         </div>
+
+        {streamEvents.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoDispatchAlerts}
+                onChange={(e) => setAutoDispatchAlerts(e.target.checked)}
+                className="rounded border-slate-300 text-red-700"
+              />
+              <span>Auto-alert ≥ 42%</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                if (!streamRunning) handleStepStream();
+                setStreamRunning((r) => !r);
+              }}
+              className={`px-3.5 py-2 text-xs font-semibold rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                streamRunning
+                  ? 'bg-red-700 hover:bg-red-800 text-white'
+                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+              }`}
+            >
+              {streamRunning ? (
+                <>
+                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Pause Live Stream</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Start Live Stream</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleStepStream}
+              className="px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Score Next Event</span>
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Live Incoming Stream Log (Appears once streaming starts or user steps an event) */}
+      {liveFeed.length > 0 && (
+        <section
+          aria-label="Live scored incoming complaints"
+          className="bg-white border border-slate-200 rounded-lg overflow-hidden"
+        >
+          <div className="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <div className="flex items-center gap-2 text-xs">
+              {streamRunning && (
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"
+                />
+              )}
+              <span className="font-semibold text-slate-900">
+                Real-Time Scoring Feed (Held-Out Test Complaints)
+              </span>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="text-slate-600">
+                {streamRunning ? 'Streaming every 2.8s' : 'Paused'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setStreamRunning(false);
+                setLiveFeed([]);
+              }}
+              className="text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              Clear feed
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 px-4 font-medium">Complaint Ref</th>
+                  <th className="py-2 px-4 font-medium">Reported State</th>
+                  <th className="py-2 px-4 text-right font-medium">Amount</th>
+                  <th className="py-2 px-4 font-medium">Predicted Top Hotspot</th>
+                  <th className="py-2 px-4 text-right font-medium">Risk Likelihood</th>
+                  <th className="py-2 px-4 text-right font-medium">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {liveFeed.map((item, idx) => (
+                  <tr key={`${item.eventId}-${idx}`} className={idx === 0 ? 'bg-blue-50/40' : ''}>
+                    <td className="py-2 px-4 font-mono text-slate-800">{item.eventId}</td>
+                    <td className="py-2 px-4 text-slate-700">{item.state}</td>
+                    <td className="py-2 px-4 text-right font-mono tabular-nums text-slate-900">
+                      ₹{item.amountInr.toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-2 px-4 font-medium text-slate-900">
+                      {item.predictedDistrict}, {item.predictedState}
+                    </td>
+                    <td
+                      className={`py-2 px-4 text-right font-mono tabular-nums font-semibold ${
+                        item.probability >= 0.42 ? 'text-red-700' : 'text-slate-700'
+                      }`}
+                    >
+                      {(item.probability * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2 px-4 text-right">
+                      {item.autoAlertId ? (
+                        <span className="font-mono text-[11px] font-semibold text-emerald-700">
+                          Alert Sent ({item.autoAlertId.slice(-4)})
+                        </span>
+                      ) : (
+                        onDispatchAlert && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStreamRunning(false);
+                              onDispatchAlert({
+                                geographicId: item.geographicId,
+                                district: item.predictedDistrict,
+                                state: item.predictedState,
+                                probability: item.probability,
+                                expected7dCount: item.expected7dCount,
+                                bankName: item.bankName,
+                                channel: item.channel,
+                                fraudType: item.fraudType,
+                                amountInr: item.amountInr,
+                              });
+                            }}
+                            className="text-xs font-semibold text-red-700 hover:text-red-900 cursor-pointer"
+                          >
+                            Trigger Alert
+                          </button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -826,11 +1148,16 @@ export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps)
                   </div>
                 </dl>
 
-                {/* Plain-Language Reasons */}
-                <div className="pt-4 border-t border-slate-200">
-                  <h3 className="text-xs font-semibold text-slate-800 mb-2">
-                    Key Factors for {activeLocation.district}
-                  </h3>
+                {/* Plain-Language Reasons & Pattern Detection Metadata */}
+                <div className="pt-4 border-t border-slate-200 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-slate-800">
+                      Detected Pattern &amp; Key Risk Drivers for {activeLocation.district}
+                    </h3>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {result.engine ?? 'Python 3 (realtime_district_forecast.py)'}
+                    </span>
+                  </div>
                   <ul className="space-y-1.5 text-xs text-slate-700">
                     {activeLocation.reasons.map((reason, i) => (
                       <li key={i} className="flex items-start gap-2">
@@ -842,6 +1169,9 @@ export function PredictorWorkspace({ onDispatchAlert }: PredictorWorkspaceProps)
                       </li>
                     ))}
                   </ul>
+                  <p className="text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+                    Proactive I4C / CFCFRMS guidance: Prioritize {activeLocation.dominantChannel} cash-out monitoring and {activeLocation.topBank} nodal verification in {activeLocation.district} before rapid withdrawal occurs.
+                  </p>
                 </div>
               </>
             )}
